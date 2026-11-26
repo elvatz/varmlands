@@ -2,6 +2,6 @@
 import {INTS} from './interiors.js';
 
 export const SPOT={bridge:['village',[0,9]],square:['village',[0,-4]],chief:['village',[0,-26.4]],bakery:['village',[-8,-14.6]],shop:['village',[12.6,-1.8]],smith:['village',[28,-13.2]],west:['village',[-30,12.2]],
-  home:['farm',[-25,-12.5]],field:['farm',[3,-4.5]],barn:['farm',[-31,6]],mill:['farm',[18,-12]],forest:['forest',[30,.4]],stone:['forest',[-30,-.6]]};
-for(const k of ['vhome1','shop','bakery','smith','vhome2','hut','chief','home','barn','coop','mill'])SPOT['in-'+k]=['in:'+k,[0,INTS[k].d/2-1.3]];
+  home:['farm',[-25,-12.5]],field:['farm',[3,-4.5]],barn:['farm',[-31,6]],mill:['farm',[18,-12]],forest:['forest',[30,.4]],carpenter:['village',[-25.3,-27.8]],stone:['forest',[-30,-.6]]};
+for(const k of ['vhome1','shop','bakery','smith','vhome2','hut','chief','home','barn','coop','mill','carp'])SPOT['in-'+k]=['in:'+k,[0,INTS[k].d/2-1.3]];
 for(const [a2,b2] of [['jembatan','bridge'],['alun','square'],['ketua','chief'],['roti','bakery'],['toko','shop'],['pandai','smith'],['barat','west'],['rumah','home'],['ladang','field'],['kandang','barn'],['kincir','mill'],['hutan','forest'],['batu','stone']])SPOT[a2]=SPOT[b2];

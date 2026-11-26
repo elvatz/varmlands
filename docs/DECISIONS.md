@@ -31,3 +31,37 @@ Small choices made while implementing, so nobody has to rediscover them.
 - **Woodcutter’s Axe** (a battle weapon from the Buy tab) used to say "can chop wood". It now says "a heavy battle axe", because chopping uses the tool axe.
 - **Save:** `INV.tools` (inside INV, and also written explicitly as `tools`) and `trees` (felled trees: key → `{d: day felled, k: kind}`) were added to `saveGame()` and `loadGame()`.
 - **Debug helpers** on `window.__vil`: `trees()`, `felled()`, `tilled()`, `forgeList()`, `forge(i)`, `calm()` (wild monsters stop chasing, for testing).
+
+## W3 – House upgrades, furniture, kitchen
+- **Wendel the carpenter** lives on the hill north-west of the village, behind the Chief’s house, at (-24, -31.5) on the upper terrace. His yard is full of stumps, log piles, felled logs and a sawhorse. A footpath leads there from the top of the stairs, and a signpost at the foot of the stairs points the way. Marta mentions him too. His shop sign is a saw logo, with no text (CLAUDE.md rule).
+- **Wendel's window** is the shared shop window with two tabs. **House** lists every level and the kitchen. Locked rows still appear and say what they need, so players can see what they can build. **Furniture** lists the full catalogue.
+- **Building happens overnight.** You pay when you order, and the work is finished when you sleep. You can order only one house level per night, but the kitchen can be built on the same night.
+
+  | Level | Cost | Interior | Notes |
+  |---|---|---|---|
+  | Cottage | (start) | 9×7 | |
+  | Farmhouse | 1,500 G + 40 Wood | 11×8 | Room for a kitchen |
+  | Family House | 4,000 G + 90 Wood | 13×9 | |
+  | Two-Storey House | 12,000 G + 200 Wood | 13×9 | Adds an upstairs bedroom (13×9) reached by stairs |
+  | Kitchen | 800 G + 20 Wood | | Needs the Farmhouse |
+
+- **The farmhouse exterior grows with the level** and its front door stays in the same place. Level 4 gets a timber upper storey with a second row of windows. A new game uses the exact original level-1 house.
+- **The roadmap's "L3 storage + room, L4 bigger monster pen" changed** to "L3 wider room, L4 second floor", as you asked. Storage and the monster pen stay open on the roadmap.
+- **Furniture:** you order it from Wendel, it's "delivered" to storage (`INV.furn`), and you place it from Bag → Furniture → Place while inside your house. It's placed in front of the hero, snapped to a 0.25 grid. Space while facing a piece picks it up again. Placed pieces are saved in `INV.decor` as `{id, map, x, z}`, on either floor.
+  - Layers: *floor* blocks walking and needs free space; the doorway stays clear. *Rugs* can have furniture on top. *Wall* pieces go on the back wall, and you must stand near it facing up. A painting never covers a window. *Ceiling* lanterns glow at night.
+  - When the house is rebuilt, pieces that no longer fit (for example the pantry shelf where the kitchen goes) go back to storage with a message.
+- **The starting furniture is now movable:** the table, stool, green rug, plant, lantern and pantry shelf are in the same spots as before. The bed, fireplace and chest stay fixed because they have functions. Old saves get the same default set.
+- **Cooking:** the kitchen's "Cook" tab turns harvest crops (and Flour) into meals that go to the Bag. You eat them from the Bag.
+
+  | Meal | Ingredients | Fullness | HP | Buff (8 in-game hours) |
+  |---|---|---|---|---|
+  | Turnip Stew | 2 Turnip | +55 | +25 | — |
+  | Tomato Soup | 2 Tomato, 1 Turnip | +65 | +30 | ATK +4 |
+  | Pumpkin Pie | 1 Pumpkin, 1 Flour | +80 | +20 | DEF +4 |
+  | Harvest Roast | 1 each of Turnip, Tomato, Pumpkin | +100 | +40 | Hunger drains at half speed |
+
+  Only one buff is active at a time; a new meal replaces it. The buff shows in the HUD, and ATK/DEF buffs count in battle.
+- **Bakery:** Hilda gets a "Bake" tab with your ingredients plus a fee: Pumpkin Bread ×2 (DEF +2), Tomato Focaccia ×2 (ATK +2) and Sweet Turnip Bun ×3 (slow hunger). Rye Roll (8 G) joins the Buy tab.
+- **The shop window's tabs are now a small registry** (`registerTab(key, label, render)` plus a `shopRow` helper in `systems/shops.js`). The fixed Buy/Sell/Forge buttons became `#shopTabs`.
+- **Save:** `house`, `furn`, `decor` and `buff` were added to `saveGame()` and `loadGame()`.
+- **Debug helpers** on `window.__vil`: `house()`, `decor()`, `furn()`, `place(id)`, `pickUp()`, `near()`, `buff()`. New debug spots: `#carpenter`, `#in-carp`.

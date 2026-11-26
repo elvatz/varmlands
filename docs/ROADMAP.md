@@ -16,9 +16,11 @@ Core loop: farm → food → energy → mine/expedition → materials → tools 
 - [x] Blacksmith crafts/upgrades tools and weapons from materials in the bag + gold (Forge tab; wooden gear for now).
 
 ## W3 – House upgrades & kitchen
-- House starts small; upgrades cost a lot of gold + wood. L2 kitchen, L3 storage + room, L4 bigger monster pen.
-- Cooking: recipes, meals give big satiety + temporary buffs.
-- Bakery: many breads with different effects; some need player ingredients.
+- [x] House starts small; upgrades cost gold + wood and are built overnight by Wendel the carpenter (north-west hill): L2 Farmhouse (room for a kitchen), L3 Family House, L4 Two-Storey House (upstairs bedroom).
+- [x] Furniture: order from the carpenter, place and pick up inside the house (both floors).
+- [x] Kitchen (needs L2). Cooking: recipes; meals give big satiety + temporary buffs.
+- [x] Bakery: special breads with different effects, made from player ingredients.
+- [ ] Storage room and a bigger monster pen (later, once items stack in storage and monsters live at home).
 
 ## W4 – Fishing
 - Spots: village river, farm river, forest pond.

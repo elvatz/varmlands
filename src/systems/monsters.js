@@ -15,6 +15,7 @@ import {FB,FIELD,repaintTile,updCrop} from './farming.js';
 import {hud,toast} from '../ui/hud.js';
 import {monOpen,renderMon} from '../ui/monsters.js';
 import {hero} from '../core/hero.js';
+import {homeWake} from './house.js';
 
 /* ================= JENDELA MONSTER & TUGAS LADANG ================= */
 export const JOBS={mochi:{id:'water',name:'Watering',desc:'Waters dry tiles that have seeds or crops'},jamoo:{id:'harvest',name:'Harvesting',desc:'Picks ripe crops into your bag'}};
@@ -56,5 +57,5 @@ export async function startBattle(c){if(GS.busy||Battle.active)return;GS.busy=tr
   if(r.captured.length&&monOpen)renderMon();
   if(r.fled){c.cool=5;}else if(!r.lose){c.dead=true;c.resp=45;c.m.visible=false;c.sh.visible=false;}
   keys.KeyW=keys.KeyA=keys.KeyS=keys.KeyD=keys.ArrowUp=keys.ArrowDown=keys.ArrowLeft=keys.ArrowRight=false;GS.busy=false;GS.last=performance.now();hud();
-  if(r.lose){HS.hp=HS.mhp;HS.mp=HS.mmp;for(const m of INV.mon){m.hp=m.mhp;m.mp=m.mmp;}await goMap('in:home',[-2.1,-1.4],'down');toast('You were carried home to rest…');}
+  if(r.lose){HS.hp=HS.mhp;HS.mp=HS.mmp;for(const m of INV.mon){m.hp=m.mhp;m.mp=m.mmp;}await goMap('in:home',homeWake(),'down');toast('You were carried home to rest…');}
   else if(msg.length)toast(msg.join(' '));}

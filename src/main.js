@@ -36,6 +36,9 @@ import {hud} from './ui/hud.js';
 import {nearInter,nearNPC,talk} from './ui/dialog.js';
 import {bagOpen,toggleBag} from './ui/bag.js';
 import {monOpen,toggleMon} from './ui/monsters.js';
+import {decorHint,initHouse,nearDecor,pickUp,placeFurn} from './systems/house.js';
+import {initCooking} from './systems/cooking.js';
+import {buffActive} from './systems/player.js';
 
 let leaves;
 
@@ -54,7 +57,7 @@ function update(dt){const T=U.time.value+=dt;
     else if(n.face&&!(n.talkT>0))n.dir=n.face;
     n.y=groundH(n.x,n.z);setFrame(n);}
   // petunjuk interaksi
-  let hint='';if(!GS.talking&&!shopOpen&&!GS.busy){const n=nearNPC();if(n)hint=n.shop?'E · '+SHOPS[n.shop].title:'E · Talk';else{const o=nearInter();if(o)hint='E · '+o.label;else{const t=nearTree();if(t)hint=treeHint(t);}}}
+  let hint='';if(!GS.talking&&!shopOpen&&!GS.busy){const n=nearNPC();if(n)hint=n.shop?'E · '+SHOPS[n.shop].title:'E · Talk';else{const o=nearInter();if(o)hint='E · '+o.label;else{const t=nearTree();if(t)hint=treeHint(t);}}const dc=nearDecor();if(dc)hint=(hint?hint+'   ':'')+decorHint(dc);}
   $('hint').textContent=hint;$('hint').classList.toggle('show',!!hint);
   // kursor petak ladang
   if(GS.M.id==='farm'&&GS.cursor){const [fx,fz]=facing(),i=fieldIdx(fx,fz);if(i>=0&&!GS.talking){GS.cursor.visible=true;let x0=i%FB.w,x1=x0,z0=Math.floor(i/FB.w),z1=z0;if(TOOLS[GS.tool]==='hoe')for(const j of hoeArea(i)){const x=j%FB.w,z=Math.floor(j/FB.w);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);}
@@ -89,7 +92,7 @@ function frame(now){requestAnimationFrame(frame);if(Battle.active){GS.last=now;r
   fpsA=fpsA*.95+(1/dt)*.05;if((fpsT+=dt)>.5){fpsT=0;$('fps').textContent=Math.round(fpsA)+' fps · quality '+Math.max(0,4-qLow);}}
 
 /* ================= MULAI ================= */
-async function boot(){setLoad('Painting materials…',.04);await tick();baseMaterials();GS.BARREL_M=[STD(TX(barrelTex(),1,1)),COL('#5a3a1e'),COL('#6a4424')];GS.CRATE_M=STD(TX(crateTex(),1,1));
+async function boot(){initHouse();initCooking();setLoad('Painting materials…',.04);await tick();baseMaterials();GS.BARREL_M=[STD(TX(barrelTex(),1,1)),COL('#5a3a1e'),COL('#6a4424')];GS.CRATE_M=STD(TX(crateTex(),1,1));
   buildBG();
   GS.hemi=new THREE.HemisphereLight('#c8d8f4','#5a4a30',.95);scene.add(GS.hemi);
   GS.sun=new THREE.DirectionalLight('#ffe2b8',2.6);GS.sun.castShadow=true;GS.sun.shadow.mapSize.set(2048,2048);const S=GS.sun.shadow.camera;S.left=-30;S.right=30;S.top=30;S.bottom=-30;S.near=1;S.far=140;
@@ -107,6 +110,7 @@ async function boot(){setLoad('Painting materials…',.04);await tick();baseMate
   addEventListener('hashchange',()=>{const sp=SPOT[location.hash.slice(1)];if(!sp)return;if(GS.M.id!==sp[0])goMap(sp[0],sp[1],'down');else{hero.x=sp[1][0];hero.z=sp[1][1];hero.y=GS.M.gh(hero.x,hero.z);tgt.set(hero.x,hero.y,hero.z);}});
   window.__ok=1;setLoad('Ready',1);$('loading').classList.add('done');setZoom(2);hud();setTimeout(showZone,400);setTimeout(()=>$('help').classList.add('hide'),16000);
   window.__vil={go:(x,z)=>{hero.x=x;hero.z=z;tgt.set(x,0,z);},map:()=>GS.M.id,goMap,zoom:setZoom,state:()=>({map:GS.M.id,x:hero.x,z:hero.z,y:hero.y,fps:Math.round(fpsA),inv:INV,day:GS.day,hs:HS}),battle:t=>startBattle({kind:t||'mochi',m:{},sh:{}}),bag:toggleBag,mon:toggleMon,save:saveGame,setJob,chief:chiefTalk,mill:openMill,time:v=>{if(v!=null)GS.tmin=v;return GS.tmin;},hunger:v=>{if(v!=null)GS.hunger=v;return GS.hunger;},quest:QUEST,dir:d=>{hero.dir=d;},use:useTool,tool:i=>{GS.tool=i;hud();},sleep,talk,
-    trees:()=>GS.M.chop?GS.M.chop.list.map(t=>({key:t.key,kind:t.kind,x:t.x,z:t.z,down:t.key in TREES})):[],felled:()=>TREES,tilled:()=>FIELD.till.reduce((a,b)=>a+b,0),calm:()=>{for(const c of GS.M.critters)if(c.cool!=null)c.cool=9999;},forge:i=>{const r=forgeList()[i];return r&&forge(r)?(refreshToolIcons(),hud(),recipeName(r)):null;},forgeList:()=>forgeList().map(r=>recipeName(r)+(canForge(r)?'':' (missing)'))};
+    trees:()=>GS.M.chop?GS.M.chop.list.map(t=>({key:t.key,kind:t.kind,x:t.x,z:t.z,down:t.key in TREES})):[],felled:()=>TREES,tilled:()=>FIELD.till.reduce((a,b)=>a+b,0),house:()=>INV.house,decor:()=>INV.decor,furn:()=>INV.furn,place:placeFurn,pickUp,near:()=>{const d=nearDecor();return d&&d.rec.id;},buff:()=>buffActive(),
+    calm:()=>{for(const c of GS.M.critters)if(c.cool!=null)c.cool=9999;},forge:i=>{const r=forgeList()[i];return r&&forge(r)?(refreshToolIcons(),hud(),recipeName(r)):null;},forgeList:()=>forgeList().map(r=>recipeName(r)+(canForge(r)?'':' (missing)'))};
   bootT=GS.last=performance.now();requestAnimationFrame(frame);}
 boot().catch(e=>{console.error(e);$('ltxt').textContent='Failed to load: '+e.message;});

@@ -13,6 +13,7 @@
 - Jobs: Mochi waters only tiles with seed/crop; Jamoo harvests; Bunhorn is battle only.
 - Hunger: slow when idle, faster when walking/running/farming; starving = walk only. Forced sleep at 00:00.
 - Soil: harvested tile reverts to plain ground; tilled but unplanted soil reverts at day change.
+- House: Wendel the carpenter (village NW hill) builds levels Cottage → Farmhouse → Family House → Two-Storey overnight; kitchen needs Farmhouse; furniture is ordered from him and placed from the Bag at home.
 - Wood: only trees with a red ribbon can be chopped (Birch: Stone axe, Oak: Copper, Ironwood: Iron); they regrow after 2/3/4 days.
 
 ## Code map (`src/`)
@@ -23,6 +24,7 @@
 - `systems/farming.js` `FIELD` (till/wet/crop/stage); `systems/player.js` `INV`, `HS` (hero stats + monsters), `QUEST`; `systems/shops.js` `SHOPS`; `systems/monsters.js` `JOBS`, `WORK`.
 - Time: `systems/time.js` (`dayLight()`, `sleep()`); night FX: `systems/nightfx.js` (`glowPoints`, `fireflies`, `PLS`).
 - W2: `systems/tools.js` (tiers in `INV.tools`), `systems/trees.js` (`TREES` felled state, `plantMarkedTrees`), `systems/smithy.js` (`RECIPES`, Forge tab in `systems/shops.js`).
+- W3: `systems/house.js` (`HOUSE_LV`, `FURN`, place/pick-up, home + upstairs builders, exterior, Carpenter tabs), `systems/cooking.js` (`MEALS`, `COOK`, `BAKE`, buffs). Shop tabs: `registerTab` / `shopRow` in `systems/shops.js`.
 - `systems/save.js` `saveGame()` / `loadGame()` – add every new persistent field to both.
 
 ## Performance

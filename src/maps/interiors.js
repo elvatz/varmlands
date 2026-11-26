@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {GS} from '../core/state.js';
 import {K,NPCK,charSet,cv} from '../art/chars.js';
-import {RP,bushTex,clothTex,cobbleTile,eggSpr,facade,fireTex,haySpr,hayTex,itemIcon,plankTile,rugTex,sackSpr,shelfTex,stoneTile} from '../art/art.js';
+import {RP,woodLogsTex,bushTex,clothTex,cobbleTile,eggSpr,facade,fireTex,haySpr,hayTex,itemIcon,plankTile,rugTex,sackSpr,shelfTex,stoneTile} from '../art/art.js';
 import {setLoad,tick} from '../core/dom.js';
 import {COL,STD,TX,scene} from '../core/renderer.js';
 import {MAT_BRICK,MAT_DARKW,MAT_STONE,MAT_WOOD,add,box,plane} from '../core/geom.js';
@@ -23,7 +23,7 @@ export const INTS={
   shop:{name:'the Item Shop',title:'Item Shop',w:10,d:7,wall:'timber',floor:'plank',out:['village',[12.65,-2.7]],build:k=>{k.shelf(-3.5,'potion',2.6);k.shelf(0,'tools',2.4);k.shelf(3.5,'potion',2.6);k.counter(0,-1.1,5.4,['Healing Potion','Lantern','Turnip Seeds','Tomato Seeds','Pumpkin Seeds']);
     k.npc('merchant',0,-2.05,{wander:0,face:'down',name:'Bram — Item Shop',lines:['Welcome! Care to see my wares?'],shop:'item'});k.barrel(4.2,1.9);k.barrel(4.25,1);k.crate(-4.2,1.8,.8);k.crate(-4.1,.9,.6);k.sacks([[-3.3,2.3],[3.4,2.4]]);k.rug(0,1.4,4.2,2,'#3a5a8a');k.lantern(-2.6,-.2);k.lantern(2.6,-.2);}},
   bakery:{name:'the Bakery',title:'Bakery',w:9,d:7,wall:'timber',floor:'plank',out:['village',[-8,-15.4]],build:k=>{k.oven(2.9);k.shelf(-2.9,'bread',2.6);k.counter(-1.2,-1.1,4.2,['Honey Bread','Honey Bread','Flour','Honey Bread']);
-    k.npc('baker',-1.2,-2.05,{wander:0,face:'down',name:'Hilda — Bakery',lines:['Honey bread, fresh from the oven! Bring me flour and I’ll trade you bread.'],shop:'bakery'});k.table(3,1.5,1.4,1,['Honey Bread','Flour']);k.sacks([[-3.8,2.2],[-3.1,2.5],[3.9,.2]]);k.barrel(-3.9,1);k.rug(-1,1.4,3.6,1.8,'#a8703a');k.lantern(-1.2,-.2);}},
+    k.npc('baker',-1.2,-2.05,{wander:0,face:'down',name:'Hilda — Bakery',lines:['Honey bread, fresh from the oven! Bring me flour and I’ll trade you bread.','Bring flour and vegetables too, and I’ll bake special breads that keep you going.'],shop:'bakery'});k.table(3,1.5,1.4,1,['Honey Bread','Flour']);k.sacks([[-3.8,2.2],[-3.1,2.5],[3.9,.2]]);k.barrel(-3.9,1);k.rug(-1,1.4,3.6,1.8,'#a8703a');k.lantern(-1.2,-.2);}},
   smith:{name:'the Blacksmith',title:'Blacksmith',w:10,d:7,wall:'stone',floor:'stone',out:['village',[28.1,-14.6]],build:k=>{k.forge(3.4);k.anvil(1.7,-.1);k.shelf(-3.2,'weapon',3);k.counter(-2,-1.1,4.2,['Iron Sword','Wooden Shield','Iron Helm','Hunter’s Bow']);
     k.npc('smith',-2,-2.05,{wander:0,face:'down',name:'Dorn — Blacksmith',lines:['Finest steel in Ashenwood.','Bring me Wood from the trees with a red ribbon, and I’ll forge you better axes and hoes.'],shop:'weapon'});k.barrel(4.2,2);k.crate(-4.2,2,.8);k.crate(3.2,2.3,.6);k.icons(['Iron Sword','Woodcutter’s Axe','Iron Sword'],.2,.9,2.05,-3.35);k.lantern(-2,-.2);}},
   vhome2:{name:'Elsa’s House',w:8,d:6,wall:'timber',floor:'plank',out:['village',[-28,-9.4]],wins:[-.4],build:k=>{k.bed(2.9,-1.4,'#4a6ab0');k.shelf(-2.6,'books',1.8);k.fireplace(.5);k.table(-1.4,1,1.4,1,['Honey Bread']);k.stool(-2.5,1);k.rug(.2,.9,3,2,'#3a6a8a');k.plant(3.4,2.2);k.chest(-3.2,2);k.lantern(1,.4);}},
@@ -38,10 +38,14 @@ export const INTS={
     Mp.inter.push({x:3.9,z:1.9,r:1.3,label:'Check milk cans',act:()=>say('Cow Barn',['The cans are full of fresh milk. The cows are out grazing in the paddock.'])});}},
   coop:{name:'the Chicken Coop',title:'Chicken Coop',w:7,d:6,wall:'timber',floor:'straw',out:['farm',[-10,-16.3]],build:(k,Mp)=>{for(const x of [-2.4,-1.2,0,1.2,2.4])k.nest(x);k.box(5.6,.1,.1,MAT_DARKW,0,1.5,-.9,false);k.box(.1,1.5,.1,MAT_DARKW,-2.8,.75,-.9,false);k.box(.1,1.5,.1,MAT_DARKW,2.8,.75,-.9,false);
     k.hay([[-2.6,1.8,.8],[2.5,2,.9]]);k.sacks([[2.7,.6],[-2.8,.4]]);k.lantern(0,.6);Mp.inter.push({x:0,z:-1.3,r:1.6,label:'Look in the nests',act:()=>say('Chicken Coop',['Warm eggs rest in the straw. The hens cluck proudly outside.'])});}},
+  carp:{name:'the Carpenter’s Workshop',title:'Carpenter',w:10,d:7,wall:'timber',floor:'plank',out:['village',[-25.3,-28.9]],wins:[2.6],build:k=>{k.shelf(-3.3,'tools',2.4);k.counter(-1.2,-1.1,3.6,['Wood','Wood']);
+    k.npc('carpenter',-1.2,-2.05,{wander:0,face:'down',name:'Wendel — Carpenter',lines:['Hello there! I’m Wendel. I build houses, kitchens and furniture.','Bigger rooms, a kitchen, beds, shelves, rugs… Have a look at what I can build for you.'],shop:'carpenter'});
+    k.table(2.6,-2.3,2.4,1,['Wood','Wood','Wood']);k.box(.9,.9,1.8,STD(TX(woodLogsTex(),1,1)),4.3,.45,.4);k.stool(1.6,1.6);k.stool(2.4,1.6);k.crate(-4.2,2,.8);k.crate(-4.1,1.1,.6);k.barrel(4.2,2.2);k.rug(0,1.5,3,1.6,'#a8703a');k.lantern(-1.2,-.2);k.lantern(2.6,.6);}},
   mill:{name:'the Watermill',title:'Watermill',w:10,d:7,wall:'stone',floor:'plank',out:['farm',[16.9,-13.7]],build:(k,Mp)=>{k.millstone(.4,-.5);k.shelf(-3.4,'tools',2.2);k.sacks([[-4,1.2],[-3.4,1.7],[-4.1,2.3],[3.9,2.2],[3.2,2.5]]);k.barrel(4.2,-1.8);k.barrel(4.25,-.9);k.crate(-4.2,-1.6,.8);k.gear(4.75,1.9,.4);k.lantern(-1.8,.6);k.lantern(2.4,.8);
     Mp.inter.push({x:.4,z:.9,r:1.5,label:'Use the millstone',act:()=>openMill()});}},
 };
 NPCK.smith=NPCK.smith||K({S:'#e2a878',S2:'#c08050',H:'#2a2228',H2:'#18141a',H3:'#4a404a',T:'#7a5a44',T2:'#5a4030',T3:'#9a7a5a',noCape:1,bald:1,beard:1,BC:'#3a2a20',BC2:'#2a1c14',apron:'#4a3424',P:'#3a3a44',P2:'#2a2a32'});
+NPCK.carpenter=NPCK.carpenter||K({S:'#eab48a',S2:'#c68a62',H:'#9a6230',H2:'#6a3e1a',H3:'#c08848',T:'#4a6a3a',T2:'#344c28',T3:'#6a8a52',noCape:1,beard:1,BC:'#9a6230',BC2:'#6a3e1a',apron:'#a8743c',P:'#5a4a38',P2:'#40342a'});
 NPCK.baker=NPCK.baker||K({H:'#f0e6d0',H2:'#c8bca4',H3:'#ffffff',T:'#e8dcc4',T2:'#c4b498',T3:'#fff6e4',noCape:1,apron:'#ffffff',P:'#6a5a48',P2:'#4e4234',IR:'#5a3a22'});
 export async function buildInterior(id){const D=INTS[id],W=D.w,L=D.d,H=3.4;
   const Mp=newMap('in:'+id,{bounds:[-W/2+.42,W/2-.42,-L/2+.5,L/2-.3],cam:[-Math.max(0,W/2-5.2),Math.max(0,W/2-5.2),-L/2+3.4,L/2-1.6],edgeZ:-80,zone:['Indoors',D.title||D.name],indoor:true,lampPos:[],spin:[],fires:[]});
@@ -53,8 +57,8 @@ export async function buildInterior(id){const D=INTS[id],W=D.w,L=D.d,H=3.4;
     :facade({w,h:H,lower:'logs',lowerH:.9,mid:.95,posts:[0,w/3,2*w/3,w],seed:id.length*5+w,wins:(wins||[]).map(u=>({u:w/2+u,y:1.5,w:1,h:1,noShut:1}))});
   const dk=COL('#2a1a12'),bw=new THREE.Mesh(new THREE.BoxGeometry(W+.6,H,.3),[dk,dk,dk,dk,STD(TX(wallC(W,D.wins))),dk]);bw.position.set(0,H/2,-L/2-.15);add(bw);
   const sideT=TX(wallC(L,[]));for(const s of [1,-1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.3,H,L),[s>0?dk:STD(sideT),s>0?STD(sideT):dk,dk,dk,dk,dk]);m.position.set(s*(W/2+.15),H/2,0);add(m);}
-  for(const s of [1,-1])box((W-1.8)/2+.3,.4,.3,dk,s*((W-1.8)/4+.9+.15),.2,L/2+.15);for(const s of [1,-1])box(.22,.7,.3,MAT_DARKW,s*.95,.35,L/2+.15);
-  {const r=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.8),STD(TX(rugTex('#6a5030')),{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));r.rotation.x=-Math.PI/2;r.position.set(0,.02,L/2-.5);add(r,false);}
+  if(D.noDoor)box(W+.6,.4,.3,dk,0,.2,L/2+.15);else{for(const s of [1,-1])box((W-1.8)/2+.3,.4,.3,dk,s*((W-1.8)/4+.9+.15),.2,L/2+.15);for(const s of [1,-1])box(.22,.7,.3,MAT_DARKW,s*.95,.35,L/2+.15);}
+  if(!D.noDoor){const r=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.8),STD(TX(rugTex('#6a5030')),{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));r.rotation.x=-Math.PI/2;r.position.set(0,.02,L/2-.5);add(r,false);}
   const BW=-L/2,solid=(x,z,w,d)=>Mp.coll.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2});
   const k={
     box(w,h,d,mat,x,y,z,col){box(w,h,d,mat,x,y,z);if(col!==false)solid(x,z,w,d);},
@@ -84,7 +88,7 @@ export async function buildInterior(id){const D=INTS[id],W=D.w,L=D.d,H=3.4;
     gear(x,z,y){const gp=new THREE.Group();gp.position.set(x,1.5+y,z);gp.rotation.y=Math.PI/2;GS.ROOT.add(gp);const rim=new THREE.Mesh(new THREE.TorusGeometry(.9,.1,6,20),MAT_DARKW);gp.add(rim);for(let i=0;i<4;i++){const sp=new THREE.Mesh(new THREE.BoxGeometry(1.8,.1,.1),MAT_WOOD);sp.rotation.z=i*Math.PI/4;gp.add(sp);}Mp.spin.push({o:gp,ax:'x',v:.6});},
     npc(kind,x,z,o){const c=mkChar(charSet(NPCK[kind]),x,z,Object.assign({kind},o));if(o.face)c.dir=o.face;Mp.npcs.push(c);},
   };
-  D.build(k,Mp);glowPoints(Mp);
+  Mp.k=k;Mp.W=W;Mp.L=L;Mp.wins=D.wins||[];D.build(k,Mp);glowPoints(Mp);
   Mp.anim=(dt,T)=>{for(const s of Mp.spin)s.o.rotation[s.ax]+=dt*s.v;const f=Math.floor(T*9)%3;for(const q of Mp.fires){if(q.m.material.map!==q.t[f])q.m.material.map=q.t[f];}};
-  Mp.exit=()=>hero.z>L/2-.62&&Math.abs(hero.x)<.85&&hero.moving&&hero.dir==='down'?[D.out[0],D.out[1],'down']:null;
+  Mp.exit=()=>!D.noDoor&&hero.z>L/2-.62&&Math.abs(hero.x)<.85&&hero.moving&&hero.dir==='down'?[D.out[0],D.out[1],'down']:null;
   return Mp;}

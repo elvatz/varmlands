@@ -154,6 +154,7 @@ export function signSpr(icon){const c=cv(28,28),g=c.getContext('2d'),R=RP(g);R(0
   if(icon==='bread'){ell(g,12,16,6,4,'#e0a050');R(9,14,1,3,'#8a4a20');R(12,14,1,3,'#8a4a20');R(15,14,1,3,'#8a4a20');}
   else if(icon==='sword'){for(let i=0;i<10;i++)R(7+i,20-i,2,1,'#e6eef6');R(6,19,4,1,'#d9b14a');R(7,18,1,4,'#d9b14a');}
   else if(icon==='potion'){ell(g,12,17,5,5,'#d8453a');ell(g,10,16,2,2,'#ff9a8a');R(10,10,4,4,'#e8e0d0');R(9,9,6,2,'#8a5a30');}
+  else if(icon==='saw'){R(4,12,14,6,'#c8ced8');R(4,12,14,1,'#eef2f6');for(let i=0;i<7;i++)R(4+i*2,18,1,1,'#8890a0');R(17,10,4,9,'#8a5a30');R(18,11,2,7,'#b8844a');}
   else if(icon==='anvil'){R(6,13,13,3,'#c8ced8');R(4,13,3,2,'#c8ced8');R(6,13,13,1,'#eef2f6');R(9,16,7,2,'#8890a0');R(8,18,9,3,'#6a7280');R(7,20,11,1,'#4a505c');R(13,10,5,2,'#8a5a30');R(17,8,3,4,'#a8b0bc');}
   else{ell(g,12,16,6,5,'#4a8a5a');ell(g,12,16,3,3,'#e8e0c8');}
   return outline(c,'#1a1410');}
@@ -303,6 +304,8 @@ export function battleBG(){const W=320,H=180,c=cv(W,H),g=c.getContext('2d'),R=RP
   for(let i=0;i<70;i++){const x=hsh(i,1,9)*W,y=62+hsh(i,2,9)*(H-66);if(Math.hypot((x-160)/150,(y-110)/30)<.8)continue;R(x,y,1,3,'#3a6a22');R(x+1,y+1,1,2,'#8cc650');R(x+2,y,1,3,'#4f8a2e');}
   for(let y=58;y<64;y++)for(let x=0;x<W;x++)if(bay(x,y)<(64-y)/8){g.fillStyle='rgba(20,40,20,.45)';g.fillRect(x,y,1,1);}
   return c;}
+const MEALIC={'Turnip Stew':['bowl','#e8dcc0'],'Tomato Soup':['bowl','#d8453a'],'Pumpkin Pie':['pie','#e8862a'],'Harvest Roast':['plate'],
+  'Rye Roll':['bun','#8a5a30',3.5],'Pumpkin Bread':['bun','#d88a3a',4],'Tomato Focaccia':['bun','#e0b060',3,'#d83a2a'],'Sweet Turnip Bun':['bun','#f0d8a0',4,'#ffffff']};
 export function itemIcon(n){const k={'Turnip':['crop','lobak'],'Tomato':['crop','tomat'],'Turnip Seeds':['tool','lobak'],'Tomato Seeds':['tool','tomat'],'Pumpkin':['crop','labu'],'Pumpkin Seeds':['tool','labu'],'Hoe':['tool','hoe'],'Watering Can':['tool','can']}[n];
   const tt=/^(Stone|Copper|Iron) (Axe|Hoe)$/.exec(n);if(tt)return toolIcon(tt[2].toLowerCase(),['','Stone','Copper','Iron'].indexOf(tt[1]));
   if(k&&k[0]==='tool')return toolIcon(k[1]);const c=cv(16,16),g=c.getContext('2d'),R=RP(g);
@@ -317,6 +320,10 @@ export function itemIcon(n){const k={'Turnip':['crop','lobak'],'Tomato':['crop',
   else if(n==='Wheat Sack'){ell(g,8,10,6,5,'#c8a86a');ell(g,7,9,4,3,'#dcc08a');R(6,2,4,4,'#b8985a');R(5,5,6,1,'#7a5a30');R(6,9,1,3,'#e8c25a');R(8,8,1,4,'#e8c25a');R(10,9,1,3,'#e8c25a');}
   else if(n==='Flour'){R(3,4,10,10,'#f4f0e6');R(3,4,10,2,'#d8d2c2');R(5,2,6,2,'#c8c0ae');R(5,8,6,3,'#8ab0d8');R(6,9,4,1,'#fff');}
   else if(n==='Woodcutter’s Axe'){for(let i=0;i<10;i++)R(4+i,12-i,2,2,'#8a5a30');R(9,2,5,5,'#a8b0bc');R(9,2,2,5,'#d8e0ea');}
+  else if(MEALIC[n]){const M=MEALIC[n];if(M[0]==='bowl'){ell(g,8,11,6,3,'#d8d0c0');R(2,10,12,3,'#b0a690');ell(g,8,10,5,2,M[1]);R(6,3,1,3,'#e8ecf4');R(9,2,1,4,'#e8ecf4');}
+    else if(M[0]==='pie'){ell(g,8,10,7,4,'#b8783a');ell(g,8,9,6,3,M[1]);R(5,8,1,1,'#f0c070');R(9,9,1,1,'#f0c070');R(11,7,1,1,'#f0c070');}
+    else if(M[0]==='plate'){ell(g,8,11,7,3,'#e8e4dc');ell(g,5,9,2.5,2,'#f4f0ea');ell(g,10,9,2.5,2,'#d83a2a');ell(g,8,7,2.5,2,'#e8862a');}
+    else{ell(g,8,10,6,M[2]||4,M[1]);ell(g,7,8,3,1.5,'rgba(255,255,255,.35)');if(M[3])for(let i=0;i<4;i++)R(4+i*2,9+(i%2),1,1,M[3]);}}
   else if(n==='Wood'){R(2,4,11,4,'#7a4a24');R(2,4,11,1,'#a8743c');ell(g,13,6,2,2,'#d8b078');R(13,6,1,1,'#a87a48');R(4,9,11,4,'#8a5a30');R(4,9,11,1,'#b8844a');ell(g,14,11,2,2,'#e0bc84');R(14,11,1,1,'#a87a48');}
   else{ell(g,8,9,5,5,'#c8a86a');}
   return outline(c,'#1a1410');}
@@ -355,3 +362,25 @@ export function stumpSpr(kind){const P=MTP[kind],c=cv(24,16),g=c.getContext('2d'
   R(5,5,14,10,P.T[1]);R(5,5,4,10,P.T[0]);R(15,5,4,10,P.T[2]);R(3,13,18,3,P.T[2]);
   ell(g,12,5,7,2.5,'#d8b47a');ell(g,12,5,4,1.4,'#b88a54');ell(g,12,5,1.5,.8,'#d8b47a');R(5,10,14,2,'#c8302a');R(5,10,14,1,'#f06a4a');
   return outline(c,'#1a1410');}
+
+/* ---- W3: furniture icons (bag + carpenter) and the landscape painting ---- */
+export function furnIcon(id){const c=cv(16,16),g=c.getContext('2d'),R=RP(g),W='#8a5a30',D='#4a2e1c';
+  if(id==='table'){R(1,6,14,2,'#b8844a');R(2,8,2,6,D);R(12,8,2,6,D);}
+  else if(id==='stool'){R(4,7,8,2,'#b8844a');R(5,9,2,5,D);R(9,9,2,5,D);}
+  else if(id==='armchair'){R(3,3,10,6,'#7a3a5a');R(2,7,12,5,'#9a4a72');R(2,7,2,5,'#7a3a5a');R(12,7,2,5,'#7a3a5a');R(3,12,2,2,D);R(11,12,2,2,D);}
+  else if(id==='bed2'){R(1,6,14,6,'#f0ece0');R(6,6,9,6,'#c84a4a');R(1,4,2,10,D);R(2,7,3,3,'#ffffff');}
+  else if(id==='wardrobe'){R(3,1,10,14,'#7a4e2a');R(3,1,10,1,'#9a6a3a');R(8,2,1,12,D);R(6,7,1,2,'#e9cc7a');R(9,7,1,2,'#e9cc7a');}
+  else if(id==='plant'){R(5,10,6,5,'#a85a34');ell(g,8,7,5,4,'#4e8a32');ell(g,7,6,2,2,'#7cb046');}
+  else if(id==='barrel'){ell(g,8,8,5,6,W);R(3,5,10,1,'#4a4e58');R(3,11,10,1,'#4a4e58');}
+  else if(id==='crate'){R(2,3,12,11,'#a8743c');R(2,3,12,1,'#c8945a');R(2,8,12,1,'#7a4a24');R(7,3,1,11,'#7a4a24');}
+  else if(id.startsWith('rug')){const col={rugG:'#3f7a4a',rugR:'#8a2a2a',rugB:'#3a5a8a'}[id];R(1,5,14,7,col);R(2,6,12,5,'#e8d8a8');R(3,7,10,3,col);}
+  else if(id==='lantern'){R(7,0,2,4,D);R(5,4,6,8,'#ffd65a');R(6,5,2,5,'#fff4c0');R(4,4,8,1,'#2a2a32');R(4,12,8,1,'#2a2a32');}
+  else if(id==='pantry'||id==='books'){R(2,1,12,14,D);for(let r=0;r<3;r++){R(3,2+r*4,10,3,'#2a1a12');for(let i=0;i<4;i++)R(4+i*2,3+r*4,1,2,id==='books'?['#c84a4a','#3a6ab0','#4e8a32','#e9cc7a'][(i+r)%4]:['#e8862a','#d83a2a','#f4f0ea','#c8a86a'][(i+r)%4]);}}
+  else if(id==='painting'){R(1,2,14,12,'#c8943a');R(2,3,12,10,'#8ac0e8');R(2,9,12,4,'#4e8a32');ell(g,6,9,3,2,'#6a9e36');R(11,4,2,2,'#fff0a0');}
+  else if(id==='kitchen'){R(1,6,7,9,'#a8483a');R(9,6,6,9,'#b8844a');ell(g,4,5,2.5,1.5,'#2a2a32');R(2,9,5,3,'#ff9a3a');}
+  else ell(g,8,9,5,5,'#c8a86a');
+  return outline(c,'#1a1410');}
+export function paintingTex(){const c=cv(40,30),g=c.getContext('2d'),R=RP(g);R(0,0,40,30,'#8a5a20');R(1,1,38,28,'#c8943a');R(3,3,34,24,'#2a1a10');
+  for(let y=0;y<22;y++)R(4,4+y,32,1,mixs('#9ac8ec','#e8e0c0',y/22));
+  ell(g,13,20,12,5,'#5a7a8a');ell(g,28,21,10,4,'#6a8a9a');R(4,20,32,6,'#4e8a32');ell(g,10,21,5,3,'#3c6424');ell(g,31,22,4,2,'#3c6424');
+  R(29,7,4,4,'#fff0a0');for(let i=0;i<5;i++)R(6+i*6,24,2,2,['#f0a0b0','#f4f0ea','#fff0a0'][i%3]);return c;}

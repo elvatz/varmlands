@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {GS} from '../core/state.js';
 import {K,NPCK,charSet,mulberry} from '../art/chars.js';
-import {bushTex,cliffTex,clothTex,dummySpr,lampSpr,mossPx,oakTex,roofTex,sackSpr,signSpr,signpostSpr,stoneTile,waterTex,woodLogsTex} from '../art/art.js';
+import {stumpSpr,stumpTex,bushTex,cliffTex,clothTex,dummySpr,lampSpr,mossPx,oakTex,roofTex,sackSpr,signSpr,signpostSpr,stoneTile,waterTex,woodLogsTex} from '../art/art.js';
 import {setLoad,tick} from '../core/dom.js';
 import {COL,STD,TX,scene} from '../core/renderer.js';
 import {MAT_COB,MAT_DARKW,MAT_STONE,MAT_WOOD,add,box,groundPiece,paintGround,pathInfo,plane,tile} from '../core/geom.js';
@@ -38,12 +38,14 @@ export async function buildVillage(){
     {in:'hut',x:24.5,z:-.9,w:3.8,d:3,h:2.9,rh:1.6,ridge:'x',roof:'moss',front:{lower:'logs',lowerH:2.9,posts:[0,3.8],wins:[{u:2.8,y:.9,w:.8,h:.75}],doors:[{u:1.1,w:.95,h:1.85,col:'#6a4426'}]},side:{lower:'logs',lowerH:2.9,posts:[0,3]},gable:{}},
     {in:'chief',x:0,z:-31,y:TERH,w:9,d:5.6,h:4.4,rh:2.8,ridge:'x',roof:'red',front:{lower:'stone',lowerH:2.4,mid:2.45,posts:[0,1.5,3,6,7.5,9],braces:1,wins:[{u:1.5,y:.8,w:1,h:1,warm:1},{u:7.5,y:.8,w:1,h:1,warm:1},{u:1.5,y:3,w:.9,h:.85,box:1},{u:4.5,y:3,w:1,h:.9,box:1},{u:7.5,y:3,w:.9,h:.85,box:1}],doors:[{u:4.5,w:1.4,h:2.3,col:'#7a3e24',arch:1}]},
       side:{lower:'stone',lowerH:2.4,mid:2.45,posts:[0,2.8,5.6],braces:1,wins:[{u:2.8,y:.9,w:.8,h:.8}]},gable:{win:1,shut:1},chim:[-3,-.6]},
+    {in:'carp',x:-24,z:-31.5,y:TERH,w:5.4,d:4,h:3.6,rh:2.3,ridge:'x',roof:'moss',front:FRONT_LOG({lowerH:2.1,mid:2.15,posts:[0,2.7,5.4],wins:[{u:4.1,y:.6,w:1.1,h:.9,warm:1}],doors:[{u:1.4,w:1.1,h:1.95,col:'#7a5030'}]}),
+      side:FRONT_LOG({lowerH:2.1,mid:2.15,posts:[0,2,4],wins:[{u:2,y:.8,w:.8,h:.75}]}),gable:{win:1},chim:[1.6,-.8],sign:'saw',signX:0,signS:1.7},
   ];
   const P={paths:[
     {p:[[0,7.4],[.5,10],[1.4,13],[2,17],[2.4,21]],w:1.05},{p:[[1,11.5],[-8,12.2],[-20,12.6],[-32,12.3],[-48,12]],w:1},
     {p:[[0,1.2],[0,-21.6]],w:1.3,cob:.8},{p:[[-1,-5.5],[-8,-4.4],[-16.3,-3.6]],w:.75},{p:[[1,-5.5],[7,-4],[12.6,-3.3]],w:.85,cob:.45},
     {p:[[-1,-14],[-5,-15.2],[-8,-15.5]],w:.7},{p:[[1,-14],[10,-14.2],[20,-13.7],[28.1,-14.5]],w:.85,cob:.45},{p:[[-8,-4.4],[-20,-6.5],[-28,-10]],w:.65},
-    {p:[[.6,-.4],[10,.2],[23.4,.6]],w:.6},{p:[[0,-24],[0,-28]],w:1.2,cob:1.2},{p:[[17,-10.4],[23.5,-10.6]],w:1.5}],
+    {p:[[.6,-.4],[10,.2],[23.4,.6]],w:.6},{p:[[0,-24],[0,-28]],w:1.2,cob:1.2},{p:[[-1.2,-25.4],[-12,-25.6],[-20,-26.6],[-25.3,-29.2]],w:.7},{p:[[17,-10.4],[23.5,-10.6]],w:1.5}],
     plazas:[{x:0,z:-9,r:3.8,cob:2.4}],tint:(x,z)=>z<TERR?.3:0,
     ao:HOUSES.map(h=>[h.x-h.w/2,h.x+h.w/2,h.z-h.d/2,h.z+h.d/2,0,(h.y||0)>0?(z=>z<TERR):(z=>z>TERR)]),
     shade:(x,z)=>{let a=1;if(z<TERR&&z>TERR-.6)a*=.8+.2*(TERR-z)/.6;if(z>TERR&&z<TERR+.7&&Math.abs(x)>1.5)a*=.65+.35*(z-TERR)/.7;if(z<RZ0&&z>RZ0-.4)a*=.85;return a;}};
@@ -76,6 +78,15 @@ export async function buildVillage(){
 
   setLoad('Raising houses & shops…',.35);await tick();
   HOUSES.forEach((h,i)=>buildHouse(Mp,h,11+i*17));
+  // W3: Wendel's yard on the north-west hill: stumps of the trees he felled, log piles, a sawhorse
+  {const y=TERH,st=[[-28.6,-29.4,'oak'],[-29.6,-32.4,'birch'],[-28,-35,'oak'],[-21,-35,'birch'],[-19.4,-31.2,'oak'],[-20.2,-29,'birch'],[-31,-27.6,'birch'],[-17.6,-33.6,'oak'],[-25,-36,'oak'],[-31.4,-34.2,'birch']];
+    for(const k of ['oak','birch']){const L=st.filter(s=>s[2]===k).map(([x,z])=>({x,z,y,s:1.2}));sprites(stumpSpr(k),1.1,.73,L,{cast:1});}
+    for(const [x,z] of st)Mp.coll.push({cx:x,cz:z,r:.45});
+    const logs=STD(TX(woodLogsTex(),1,1));box(.9,.9,2.4,logs,-27.7,y+.45,-31.6);box(.9,.6,1.6,logs,-27.7,y+1.2,-31.6);Mp.coll.push({x0:-28.2,x1:-27.2,z0:-32.8,z1:-30.4});
+    const lm=STD(TX(stumpTex(),2,1));for(const [x,z,r,l] of [[-22,-34.8,.3,2.6],[-30.4,-30.6,1.4,2.2]]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.36,.4,l,10),lm);m.rotation.z=Math.PI/2;m.rotation.y=r;m.position.set(x,y+.38,z);add(m);Mp.coll.push({cx:x,cz:z,r:.9});}
+    for(const s of [-1,1])for(const t of [-1,1])box(.08,.8,.08,MAT_DARKW,-19.4+s*.5,y+.4,-28.6+t*.25);box(1.3,.1,.5,MAT_WOOD,-19.4,y+.8,-28.6);box(.5,.36,1.7,lm,-19.4,y+1.03,-28.6);Mp.coll.push({x0:-20.1,x1:-18.7,z0:-29.5,z1:-27.7});}
+  post1(signpostSpr('Carpenter','← Hill path'),-3.1,-22.6);Mp.coll.push({cx:-3.1,cz:-22.6,r:.25});
+  Mp.inter.push({x:-3.1,z:-22.3,r:1.4,label:'Read sign',act:()=>say('Signpost',['Up the steps, then west along the hill: Wendel’s Carpenter Workshop.','Bigger houses, kitchens and furniture, made to order.'])});
   const wheel=waterWheel(24.5,-.15,2.25,1.45);
   // sumur
   {const wx=-2.6,wz=-10.8;const well=new THREE.Mesh(new THREE.CylinderGeometry(.8,.85,.85,14,1,true),STD(TX(stoneTile(21),2,.5),{side:THREE.DoubleSide}));well.position.set(wx,.42,wz);add(well);
@@ -130,7 +141,7 @@ export async function buildVillage(){
   NPCK.smith=NPCK.smith||K({S:'#e2a878',S2:'#c08050',H:'#2a2228',H2:'#18141a',H3:'#4a404a',T:'#7a5a44',T2:'#5a4030',T3:'#9a7a5a',noCape:1,bald:1,beard:1,BC:'#3a2a20',BC2:'#2a1c14',apron:'#4a3424',P:'#3a3a44',P2:'#2a2a32'});
   NPCK.baker=K({H:'#f0e6d0',H2:'#c8bca4',H3:'#ffffff',T:'#e8dcc4',T2:'#c4b498',T3:'#fff6e4',noCape:1,apron:'#ffffff',P:'#6a5a48',P2:'#4e4234',IR:'#5a3a22'});
   const npc=(k,x,z,o)=>{const c=mkChar(charSet(NPCK[k]),x,z,Object.assign({kind:k},o));Mp.npcs.push(c);return c;};
-  npc('woman',-1.4,-7.4,{wander:2.4,name:'Marta',lines:['This well has the freshest water in all of Ashenwood.','You can buy seeds at the Item Shop, east of the square.']});
+  npc('woman',-1.4,-7.4,{wander:2.4,name:'Marta',lines:['This well has the freshest water in all of Ashenwood.','You can buy seeds at the Item Shop, east of the square.','Want a bigger house? Wendel the carpenter lives up on the hill, west of the Chief’s house.']});
   npc('guard',20.3,-10.2,{wander:0,face:'right',name:'Garrick',lines:['Hah! Hah! …Oh, an adventurer?','Need a good sword? Visit the Blacksmith over there.']});
   npc('kid',3.5,10.5,{wander:3.2,speed:2.6,name:'Pip',lines:['Don’t tell mom, I’m going to play on the bridge!']});
   npc('washer',-24,-3.6,{wander:1,name:'Elsa',lines:['Lovely weather. The laundry will dry fast today.']});

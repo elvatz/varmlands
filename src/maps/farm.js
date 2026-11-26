@@ -15,6 +15,7 @@ import {fireflies,glowPoints} from '../systems/nightfx.js';
 import {say} from '../ui/dialog.js';
 import {hero} from '../core/hero.js';
 import {plantMarkedTrees} from '../systems/trees.js';
+import {buildHomeExterior} from '../systems/house.js';
 
 /* ================= PETA 2: RUMAH & LADANG ================= */
 const RX0=22,RX1=27,HZ0=-20,HZ1=-14.5;
@@ -55,7 +56,7 @@ export async function buildFarm(){
     for(const s of [1,-1]){box(RX1-RX0+1.2,.08,.08,MAT_DARKW,(RX0+RX1)/2,.75,BZ+s*(bw/2-.05));for(let i=0;i<=4;i++)box(.1,.8,.1,MAT_DARKW,RX0-.6+i*(RX1-RX0+1.2)/4,.4,BZ+s*(bw/2-.05));}
     for(const x of [RX0+1.2,RX1-1.2])box(.3,1.6,.3,MAT_DARKW,x,-.75,BZ);}
   setLoad('Raising the house, barn & mill…',.35);await tick();
-  HOUSES.forEach((h,i)=>buildHouse(Mp,h,61+i*13));
+  HOUSES.forEach((h,i)=>h.in==='home'?buildHomeExterior(Mp,h):buildHouse(Mp,h,61+i*13));
   const wheel=waterWheel(0,0,0,1.6);{const hold=new THREE.Group();hold.position.set(RX0+1.1,.1,-17);hold.rotation.y=Math.PI/2;GS.ROOT.add(hold);hold.add(wheel);}box(1.5,.3,.3,MAT_DARKW,21.9,.25,-17);
   // kandang sapi & ayam
   const POSTS=[];const PAD=[-40,-23,6,17];

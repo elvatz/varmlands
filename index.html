@@ -15,7 +15,7 @@
   <div><small id="zs">Ashenwood Woodlands</small><b id="zb">Willowmere Village</b></div></div>
 <div id="stat"><b id="day">Day 1</b><b id="gold">500 G</b><span id="invL"></span><span id="hung"></span><button id="bagb">Bag (B)</button><button id="monb">Monster (N)</button></div>
 <div id="quest"><b>QUEST</b><span id="questT"></span></div>
-<div id="help"><b>CONTROLS</b><br>WASD/arrows move · Shift run · E talk/enter · Z/scroll zoom · M music · T tilt-shift · P effects · K shadows.<br>B bag · N monsters · H hide help.<br>Farm: 1 hand · 2 hoe · 3 watering can · 4–6 seeds · 7 axe · Space/F use.<br>Chop trees with a red ribbon for Wood; the Blacksmith upgrades tools.<br>Hero's Home: west path across the bridge. Monster forest: west of home.</div>
+<div id="help"><b>CONTROLS</b><br>WASD/arrows move · Shift run · E talk/enter · Z/scroll zoom · M music · T tilt-shift · P effects · K shadows.<br>B bag · N monsters · H hide help.<br>Farm: 1 hand · 2 hoe · 3 watering can · 4–6 seeds · 7 axe · Space/F use.<br>Chop trees with a red ribbon for Wood; the Blacksmith upgrades tools.<br>Wendel the carpenter (hill, north-west) builds house upgrades, a kitchen and furniture.<br>Hero's Home: west path across the bridge. Monster forest: west of home.</div>
 <div id="hud"><h2>Camera</h2><div id="zoom"><button data-z="0.5">0.5x</button><button data-z="1">1x</button><button data-z="2" class="on">2x</button></div>
   <button id="tiltb">Tilt-shift: ON</button><button id="sndb" style="width:100%;margin-top:4px">Music & sound: ON</button><button id="resetb" style="width:100%;margin-top:4px;font-size:13px">New game</button><div id="fps">– fps</div></div>
 <div id="hint">E · Talk</div>
@@ -29,7 +29,7 @@
 <div id="mill"><div class="box"><header><b>Watermill</b><button id="millX" style="padding:4px 12px">Leave</button></header><p id="millT"></p><div id="millbar"><i></i></div><button id="millGo" style="padding:8px 18px">Grind 1 wheat sack</button><p style="font-size:15px;opacity:.75">The waterwheel turns the millstone. One sack of wheat becomes one bag of flour. Trade flour for bread at the village Bakery.</p></div></div>
 <div id="bag"><div class="box"><header><b>Bag</b><button id="bagX" style="padding:4px 12px">Close</button></header><div id="bagB"></div></div></div>
 <div id="battle"><div id="bstage"><canvas id="bcv" width="320" height="180"></canvas><div id="bnums"></div><div id="bmsg"></div><div id="bwin"></div><div id="bmenu"><div id="bhead"><img id="bface" alt=""><p id="bttl"></p></div><ul id="bcmd"></ul></div></div></div>
-<div id="shop"><div class="box"><header><span id="shopT">Shop</span><span id="shopG">0 G</span></header><div class="tabs"><button id="tabForge">Forge</button><button id="tabBuy" class="on">Buy</button><button id="tabSell">Sell</button></div><ul id="shopL"></ul><footer>Esc / E to close. <button id="shopX" style="float:right;padding:4px 12px">Close</button></footer></div></div>
+<div id="shop"><div class="box"><header><span id="shopT">Shop</span><span id="shopG">0 G</span></header><div class="tabs" id="shopTabs"></div><ul id="shopL"></ul><footer>Esc / E to close. <button id="shopX" style="float:right;padding:4px 12px">Close</button></footer></div></div>
 <script>
 setTimeout(function(){if(!window.__ok){var t=document.getElementById('ltxt');if(t&&/Preparing/.test(t.textContent))t.textContent='Still loading… if this stays, run "npm install" and check the browser console.';}},20000);
 </script>

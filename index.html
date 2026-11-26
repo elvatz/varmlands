@@ -33,12 +33,7 @@
 <script>
 setTimeout(function(){if(!window.__ok){var t=document.getElementById('ltxt');if(t&&/Preparing/.test(t.textContent))t.textContent='Still loading… if this stays, run "npm install" and check the browser console.';}},20000);
 </script>
-<!-- Shared pixel-art painters, audio and battle engine (classic scripts that define globals) -->
-<script src="/js/chars.js"></script>
-<script src="/js/art.js"></script>
-<script src="/js/audio.js"></script>
-<script src="/js/battle.js"></script>
-<!-- The 3D game (ES module, imports three from npm) -->
+<!-- The 3D game (ES modules, imports three from npm) -->
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

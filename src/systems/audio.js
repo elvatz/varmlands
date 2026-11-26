@@ -1,5 +1,5 @@
 /* ================= AUDIO: musik pedesaan + suara alam + SFX (Web Audio, tanpa file) ================= */
-const AudioSys=(()=>{
+export const AudioSys=(()=>{
   let ctx=null,master,music,nat,sfxB,revIn,on=true,started=false;
   let waterG,water2G,windG,birdLevel=.5,waterLevel=0,animal={cow:0,chick:0};
   const KS={};let noiseBuf;

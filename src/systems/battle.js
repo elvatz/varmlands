@@ -1,11 +1,14 @@
+import {AudioSys} from './audio.js';
+import {battleBG,cmdIcon,cropSpr,heroFace,hsh,monSpr} from '../art/art.js';
+import {HERO,mirror} from '../art/chars.js';
 /* ================= PERTARUNGAN TURN-BASED (gaya FFV, ATB mode tunggu) ================= */
-const MONS={
+export const MONS={
   mochi:{name:'Mochi',hp:26,atk:7,def:2,spd:5,exp:8,gold:12,food:'lobak',skill:{n:'Healing Jelly',mp:3,type:'heal',pow:18},desc:'A bouncy slime. Loves Turnips.'},
   jamoo:{name:'Jamoo',hp:34,atk:8,def:4,spd:3,exp:11,gold:16,food:'tomat',skill:{n:'Sleep Spores',mp:3,type:'sleep'},desc:'A walking mushroom. Loves Tomatoes.'},
   tanduk:{name:'Bunhorn',hp:30,atk:11,def:3,spd:8,exp:14,gold:20,food:'labu',skill:{n:'Headbutt',mp:3,type:'atk',pow:1.7},desc:'A horned rabbit. Loves Pumpkins.'}};
-const FOODN={lobak:'Turnip',tomat:'Tomato',labu:'Pumpkin'};
-function mkMon(type,lv){const B=MONS[type],k=1+.18*(lv-1);return{type,name:B.name,lv,exp:0,hp:Math.round(B.hp*k),mhp:Math.round(B.hp*k),mp:9,mmp:9,atk:Math.round(B.atk*k),def:Math.round(B.def*k),spd:B.spd};}
-const Battle=(()=>{
+export const FOODN={lobak:'Turnip',tomat:'Tomato',labu:'Pumpkin'};
+export function mkMon(type,lv){const B=MONS[type],k=1+.18*(lv-1);return{type,name:B.name,lv,exp:0,hp:Math.round(B.hp*k),mhp:Math.round(B.hp*k),mp:9,mmp:9,atk:Math.round(B.atk*k),def:Math.round(B.def*k),spd:B.spd};}
+export const Battle=(()=>{
   let active=false,S=null,g,raf,done,last=0,O=null,panelC='';
   const el=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),sfx=k=>{try{AudioSys.sfx(k);}catch(e){}};
   const EPOS=[[92,84],[44,99],[136,106]],PPOS=[[236,86],[274,104]];const IC={};const ic=k=>IC[k]||(IC[k]=cmdIcon(k).toDataURL());let FACE=null;const MFACE={};

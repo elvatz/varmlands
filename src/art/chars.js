@@ -1,18 +1,18 @@
 /* ---------------- util ---------------- */
 const PPU=32;
-function cv(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c;}
-function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-function hash(ix,iz,s){let h=Math.imul(ix|0,374761393)^Math.imul(iz|0,668265263)^Math.imul((s|0)+1,1442695041);
+export function cv(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c;}
+export function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+export function hash(ix,iz,s){let h=Math.imul(ix|0,374761393)^Math.imul(iz|0,668265263)^Math.imul((s|0)+1,1442695041);
   h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;h=Math.imul(h,2246822519);h^=h>>>13;return h>>>0;}
-function hex(c){const n=parseInt(c.slice(1),16);return[n>>16&255,n>>8&255,n&255];}
+export function hex(c){const n=parseInt(c.slice(1),16);return[n>>16&255,n>>8&255,n&255];}
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, mod=(a,n)=>((a%n)+n)%n;
 function rgbs(a){return 'rgb('+(a[0]|0)+','+(a[1]|0)+','+(a[2]|0)+')';}
 function mix(a,b,t){const A=typeof a==='string'?hex(a):a,B=typeof b==='string'?hex(b):b;return[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t];}
-function mixs(a,b,t){return rgbs(mix(a,b,t));}
-function sh(c,f){const A=hex(c);return rgbs([Math.min(255,A[0]*f),Math.min(255,A[1]*f),Math.min(255,A[2]*f)]);}
+export function mixs(a,b,t){return rgbs(mix(a,b,t));}
+export function sh(c,f){const A=hex(c);return rgbs([Math.min(255,A[0]*f),Math.min(255,A[1]*f),Math.min(255,A[2]*f)]);}
 function pen(g){return(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};}
-function ell(g,cx,cy,rx,ry,col){g.fillStyle=col;const n=Math.ceil(ry);for(let y=-n;y<=n;y++){const q=1-(y*y)/(ry*ry);if(q<0)continue;const w=rx*Math.sqrt(q),a=Math.round(cx-w),b=Math.round(cx+w);if(b>a)g.fillRect(a,Math.round(cy+y),b-a,1);}}
-function outline(c,col){
+export function ell(g,cx,cy,rx,ry,col){g.fillStyle=col;const n=Math.ceil(ry);for(let y=-n;y<=n;y++){const q=1-(y*y)/(ry*ry);if(q<0)continue;const w=rx*Math.sqrt(q),a=Math.round(cx-w),b=Math.round(cx+w);if(b>a)g.fillRect(a,Math.round(cy+y),b-a,1);}}
+export function outline(c,col){
   const g=c.getContext('2d'),w=c.width,h=c.height,im=g.getImageData(0,0,w,h),d=im.data,[r,gg,b]=hex(col);
   const op=new Uint8Array(w*h);for(let i=0;i<w*h;i++)op[i]=d[i*4+3]>100?1:0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(op[i])continue;
@@ -21,7 +21,7 @@ function outline(c,col){
 }
 function grain(c,amt,seed){const g=c.getContext('2d'),im=g.getImageData(0,0,c.width,c.height),d=im.data,r=mulberry(seed);
   for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const n=(r()-.5)*amt;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}g.putImageData(im,0,0);return c;}
-function mirror(c){const m=cv(c.width,c.height),g=m.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(c,0,0);return m;}
+export function mirror(c){const m=cv(c.width,c.height),g=m.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(c,0,0);return m;}
 
 
 /* ---------------- seni piksel: karakter ---------------- */
@@ -96,12 +96,12 @@ function paintChar(dir,walk,p,K){
   }
   return outline(c,O);
 }
-function charSet(K){const S={};for(const d of ['down','up','left']){S[d]={idle:[0,1].map(p=>paintChar(d,false,p,K)),walk:[0,1,2,3].map(p=>paintChar(d,true,p,K))};}
+export function charSet(K){const S={};for(const d of ['down','up','left']){S[d]={idle:[0,1].map(p=>paintChar(d,false,p,K)),walk:[0,1,2,3].map(p=>paintChar(d,true,p,K))};}
   S.right={idle:S.left.idle.map(mirror),walk:S.left.walk.map(mirror)};return S;}
 const HEROK={S:'#f6cfa4',S2:'#d99f78',H:'#b5442e',H2:'#7e2a22',H3:'#e8794c',T:'#3b6fd0',T2:'#27489a',T3:'#6c9af0',C:'#c23b3b',C2:'#8a2430',C3:'#de5a52',P:'#e9e0c8',P2:'#b9ad8e',IR:'#2b4fa8'};
-const HERO=charSet(HEROK);
-function K(o){return Object.assign({S:'#f6cfa4',S2:'#d99f78',IR:'#5a3a22',P:'#6a5a48',P2:'#4e4234'},o);}
-const NPCK={
+export const HERO=charSet(HEROK);
+export function K(o){return Object.assign({S:'#f6cfa4',S2:'#d99f78',IR:'#5a3a22',P:'#6a5a48',P2:'#4e4234'},o);}
+export const NPCK={
   woman:K({H:'#6a3a22',H2:'#4a2614',H3:'#8a5434',T:'#5f9a5a',T2:'#3f7040',T3:'#8ac27a',C:'#f0e6cc',C2:'#c9bd9c',C3:'#fff',noCape:1,skirt:1,SK:'#5f9a5a',SK2:'#3f7040',longHair:1,apron:'#f0e8d4',basket:1,IR:'#3a6a3a'}),
   man:K({S:'#e2b088',S2:'#c08a62',H:'#2a2228',H2:'#18141a',H3:'#4a404a',T:'#9a6a3e',T2:'#74502c',T3:'#b88a58',C:'#6a7a3a',C2:'#4c5a26',C3:'#8a9a54',P:'#4a4a5a',P2:'#34343f'}),
   kid:K({H:'#f0c858',H2:'#c89a30',H3:'#fff0a0',T:'#d0453f',T2:'#9a2a2a',T3:'#f07a6a',C:'#d0453f',C2:'#9a2a2a',C3:'#f07a6a',noCape:1,P:'#4a5a8a',P2:'#34406a'}),

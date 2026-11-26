@@ -4,6 +4,10 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {HERO,K,NPCK,charSet,cv,ell,hex,mulberry} from './art/chars.js';
+import {PU,ROOFPAL,RP,barnFacade,barrelTex,bay,bgClouds,bgForest,bgMountains,brickTile,bushTex,chickenSpr,cliffTex,clothTex,cobbleTile,cowSpr,crateTex,cropSpr,crystalTex,dummySpr,eggSpr,facade,fbm,fireTex,gableTex,grassAtlas,haySpr,hayTex,hsh,itemIcon,lampSpr,mailboxSpr,monSpr,mossPx,mushSpr,oakTex,paintFieldTile,pineTex,plankTile,roofTex,rugTex,sackSpr,shelfTex,signSpr,signpostSpr,stoneTile,stumpTex,texFill,textPlate,toolIcon,vnoise,waterTex,woodLogsTex} from './art/art.js';
+import {AudioSys} from './systems/audio.js';
+import {Battle,FOODN,MONS,mkMon} from './systems/battle.js';
 
 const $=id=>document.getElementById(id);
 const setLoad=(t,p)=>{$('ltxt').textContent=t;$('lbar').style.width=(p*100|0)+'%';};

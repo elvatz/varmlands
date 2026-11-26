@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Aetherion – Willowmere (HD-2D)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="loading"><div class="b"><h1>AETHERION</h1><p id="ltxt">Preparing the village…</p><div class="bar"><i id="lbar"></i></div></div></div>
+<div id="zone"><svg viewBox="0 0 64 76" fill="none" stroke="#e9cc7a" stroke-width="2"><path d="M32 3 L60 12 V36 C60 54 46 66 32 73 C18 66 4 54 4 36 V12 Z"/><path d="M32 60 C32 46 32 30 32 18 M32 30 C26 26 20 26 16 30 C22 34 28 33 32 30 M32 40 C38 36 44 36 48 40 C42 44 36 43 32 40 M32 22 C28 18 28 14 32 10 C36 14 36 18 32 22"/></svg>
+  <div><small id="zs">Ashenwood Woodlands</small><b id="zb">Willowmere Village</b></div></div>
+<div id="stat"><b id="day">Day 1</b><b id="gold">500 G</b><span id="invL"></span><span id="hung"></span><button id="bagb">Bag (B)</button><button id="monb">Monster (N)</button></div>
+<div id="quest"><b>QUEST</b><span id="questT"></span></div>
+<div id="help"><b>CONTROLS</b><br>WASD/arrows move · Shift run · E talk/enter · Z/scroll zoom · M music · T tilt-shift · P effects · K shadows.<br>B bag · N monsters · H hide help.<br>Farm: 1 hand · 2 hoe · 3 watering can · 4–6 seeds · Space/F use.<br>Hero's Home: west path across the bridge. Monster forest: west of home.</div>
+<div id="hud"><h2>Camera</h2><div id="zoom"><button data-z="0.5">0.5x</button><button data-z="1">1x</button><button data-z="2" class="on">2x</button></div>
+  <button id="tiltb">Tilt-shift: ON</button><button id="sndb" style="width:100%;margin-top:4px">Music & sound: ON</button><button id="resetb" style="width:100%;margin-top:4px;font-size:13px">New game</button><div id="fps">– fps</div></div>
+<div id="hint">E · Talk</div>
+<div id="dlg"><div id="dname"></div><div id="dtext"></div><small>E / tap to continue</small></div>
+<div id="pad"><span></span><button data-v="0,-1" aria-label="up">▲</button><span></span><button data-v="-1,0" aria-label="left">◀</button><span></span><button data-v="1,0" aria-label="right">▶</button><span></span><button data-v="0,1" aria-label="down">▼</button><span></span></div>
+<div id="acts"><button id="btnUse">Use</button><button id="btnE">E</button><button id="btnRun">Run</button></div>
+<div id="bar"><button><i>1</i><img alt="Hand"><em></em></button><button><i>2</i><img alt="Hoe"><em></em></button><button><i>3</i><img alt="Watering can"><em></em></button><button><i>4</i><img alt="Turnip seeds"><em></em></button><button><i>5</i><img alt="Tomato seeds"><em></em></button><button><i>6</i><img alt="Pumpkin seeds"><em></em></button><span id="toolN"></span></div>
+<div id="toast"></div>
+<div id="fade"><span></span></div>
+<div id="mon"><div class="box"><header><b>Monster Friends</b><button id="monX" style="padding:4px 12px">Close</button></header><div id="monB"></div></div></div>
+<div id="mill"><div class="box"><header><b>Watermill</b><button id="millX" style="padding:4px 12px">Leave</button></header><p id="millT"></p><div id="millbar"><i></i></div><button id="millGo" style="padding:8px 18px">Grind 1 wheat sack</button><p style="font-size:15px;opacity:.75">The waterwheel turns the millstone. One sack of wheat becomes one bag of flour. Trade flour for bread at the village Bakery.</p></div></div>
+<div id="bag"><div class="box"><header><b>Bag</b><button id="bagX" style="padding:4px 12px">Close</button></header><div id="bagB"></div></div></div>
+<div id="battle"><div id="bstage"><canvas id="bcv" width="320" height="180"></canvas><div id="bnums"></div><div id="bmsg"></div><div id="bwin"></div><div id="bmenu"><div id="bhead"><img id="bface" alt=""><p id="bttl"></p></div><ul id="bcmd"></ul></div></div></div>
+<div id="shop"><div class="box"><header><span id="shopT">Shop</span><span id="shopG">0 G</span></header><div class="tabs"><button id="tabBuy" class="on">Buy</button><button id="tabSell">Sell</button></div><ul id="shopL"></ul><footer>Esc / E to close. <button id="shopX" style="float:right;padding:4px 12px">Close</button></footer></div></div>
+<script>
+setTimeout(function(){if(!window.__ok){var t=document.getElementById('ltxt');if(t&&/Preparing/.test(t.textContent))t.textContent='Still loading… if this stays, run "npm install" and check the browser console.';}},20000);
+</script>
+<!-- Shared pixel-art painters, audio and battle engine (classic scripts that define globals) -->
+<script src="/js/chars.js"></script>
+<script src="/js/art.js"></script>
+<script src="/js/audio.js"></script>
+<script src="/js/battle.js"></script>
+<!-- The 3D game (ES module, imports three from npm) -->
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

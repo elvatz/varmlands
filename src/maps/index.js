@@ -7,7 +7,8 @@ import {buildVillage} from './village.js';
 import {buildFarm} from './farm.js';
 import {buildForest} from './forest.js';
 import {buildInterior} from './interiors.js';
-import {hero,hud,saveGame,tgt} from '../main.js';
+import {saveGame} from '../systems/save.js';
+import {hero,hud,tgt} from '../main.js';
 
 export const BUILD={village:buildVillage,farm:buildFarm,forest:buildForest};
 export const buildMap=id=>BUILD[id]?BUILD[id]():buildInterior(id.slice(3));

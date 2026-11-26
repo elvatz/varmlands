@@ -10,7 +10,10 @@ import {COL,STD,TX,scene} from '../core/renderer.js';
 import {MAT_STONE,add,box,groundPiece,paintGround,pathInfo,tile} from '../core/geom.js';
 import {mkCritter,sprites,updCritter} from '../core/sprites.js';
 import {freeAt,grassScatter,newMap,plantForest,post1} from './common.js';
-import {HS,INV,bagOpen,fireflies,glowPoints,hero,hud,monOpen,say,startBattle,talking} from '../main.js';
+import {HS,INV} from '../systems/player.js';
+import {fireflies,glowPoints} from '../systems/nightfx.js';
+import {startBattle} from '../systems/monsters.js';
+import {bagOpen,hero,hud,monOpen,say} from '../main.js';
 
 /* ================= PETA 3: PADANG HUTAN ASHENWOOD ================= */
 const POND={x:-6,z:-12,r:3.4};
@@ -56,8 +59,8 @@ export async function buildForest(){
     mkCritter(Mp,MF[t],1.6,1.6,x,z,[Math.max(B[0],x-5),Math.min(B[1],x+5),Math.max(B[2],z-4),Math.min(B[3],z+4)],{kind:t,hop:1,faceR:1,home:[x,z],base:t==='tanduk'?1.3:t==='mochi'?.9:.6,chase:t==='tanduk'?2.5:t==='mochi'?1.9:1.3,cool:0});}
   Mp.anim=(dt,T)=>{wt.offset.x+=dt*.01;wt.offset.y=Math.sin(T*.5)*.03;crystal.rotation.y+=dt*1.2;crystal.position.y=4.5+Math.sin(T*2)*.12;
     for(const c of Mp.critters){if(c.dead){if((c.resp-=dt)<=0){c.dead=false;c.x=c.home[0];c.z=c.home[1];c.m.visible=c.sh.visible=true;c.cool=2;}continue;}
-      const d=Math.hypot(hero.x-c.x,hero.z-c.z);if(c.cool>0){c.cool-=dt;c.sp=c.base;c.m.visible=Math.floor(T*10)%2===0;}else{c.m.visible=true;if(d<6.5&&!talking){c.tx=clampN(hero.x,B[0],B[1]);c.tz=clampN(hero.z,B[2],B[3]);c.moving=true;c.sp=c.chase;}else c.sp=c.base;
-        if(d<1.05&&!GS.busy&&!talking&&!bagOpen&&!monOpen){startBattle(c);return;}}
+      const d=Math.hypot(hero.x-c.x,hero.z-c.z);if(c.cool>0){c.cool-=dt;c.sp=c.base;c.m.visible=Math.floor(T*10)%2===0;}else{c.m.visible=true;if(d<6.5&&!GS.talking){c.tx=clampN(hero.x,B[0],B[1]);c.tz=clampN(hero.z,B[2],B[3]);c.moving=true;c.sp=c.chase;}else c.sp=c.base;
+        if(d<1.05&&!GS.busy&&!GS.talking&&!bagOpen&&!monOpen){startBattle(c);return;}}
       updCritter(c,dt);}};
   Mp.lampPos=[[SX,4.3,SZ,.5],[30,1.5,-2],[10,1.5,-4.6],[-12,1.5,3.6]];sprites(lampSpr(),.5,1.85,[{x:30,z:-2},{x:10,z:-4.6},{x:-12,z:3.6}],{cast:1});for(const q of [[30,-2],[10,-4.6],[-12,3.6]])Mp.coll.push({cx:q[0],cz:q[1],r:.18});glowPoints(Mp);fireflies(Mp,90,-36,40,-20,14);
   Mp.exit=()=>hero.x>40.2?['farm',[-42.5,-9],'right']:null;

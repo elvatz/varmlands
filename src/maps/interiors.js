@@ -8,7 +8,11 @@ import {COL,STD,TX,scene} from '../core/renderer.js';
 import {MAT_BRICK,MAT_DARKW,MAT_STONE,MAT_WOOD,add,box,plane} from '../core/geom.js';
 import {mkChar,sprites} from '../core/sprites.js';
 import {barrel,crate,newMap} from './common.js';
-import {chiefTalk,glowPoints,hero,openMill,say,sleep,toggleBag} from '../main.js';
+import {sleep} from '../systems/time.js';
+import {glowPoints} from '../systems/nightfx.js';
+import {chiefTalk} from '../systems/quests.js';
+import {openMill} from '../systems/mill.js';
+import {hero,say,toggleBag} from '../main.js';
 
 /* ================= INTERIORS (every building can be entered) ================= */
 export const INTS={

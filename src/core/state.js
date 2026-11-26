@@ -5,10 +5,16 @@ export const GS={
   DPR:undefined,ROOT:undefined,
   // maps/common
   M:null,BARREL_M:undefined,CRATE_M:undefined,
-  // main
+  // systems/farming
   fieldCanvas:undefined,fieldTex:undefined,cursor:undefined,tool:1,
   // maps/index
   busy:false,
+  // systems/time
+  tmin:360,hemi:null,day:1,sun:undefined,
+  // systems/hunger
+  hunger:70,wasHungry:false,
+  // main
+  talking:null,last:undefined,
   // core/input
   zoom:2,
 };

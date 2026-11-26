@@ -1,0 +1,15 @@
+/* Save / load (localStorage). Add every new persistent field to both functions. */
+import {GS} from '../core/state.js';
+import {Battle} from './battle.js';
+import {$} from '../core/dom.js';
+import {HS,INV,QUEST} from './player.js';
+import {FIELD} from './farming.js';
+import {hero} from '../main.js';
+
+/* ================= SAVE / LOAD (localStorage) ================= */
+const SAVE_KEY='aetherion-willowmere-v1';
+export function saveGame(){try{if(!hero||!GS.M)return;const d={v:1,day:GS.day,tmin:GS.tmin,hunger:GS.hunger,tool:GS.tool,INV,HS,QUEST,field:{till:Array.from(FIELD.till),wet:Array.from(FIELD.wet),crop:FIELD.crop,stage:Array.from(FIELD.stage)},map:GS.M.id,x:hero.x,z:hero.z};localStorage.setItem(SAVE_KEY,JSON.stringify(d));}catch(e){}}
+export function loadGame(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d||d.v!==1)return null;GS.day=d.day;GS.tmin=d.tmin;GS.hunger=d.hunger;GS.tool=d.tool||1;Object.assign(INV,d.INV);Object.assign(HS,d.HS);Object.assign(QUEST,d.QUEST);
+  FIELD.till.set(d.field.till);FIELD.wet.set(d.field.wet);FIELD.stage.set(d.field.stage);d.field.crop.forEach((c,i)=>FIELD.crop[i]=c||'');return d;}catch(e){return null;}}
+setInterval(()=>{if(hero&&!GS.busy&&!Battle.active)saveGame();},20000);addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
+{let armed=0;$('resetb').onclick=()=>{if(!armed){armed=1;$('resetb').textContent='Click again to erase save';setTimeout(()=>{armed=0;$('resetb').textContent='New game';},4000);}else{try{localStorage.removeItem(SAVE_KEY);}catch(e){}location.hash='';location.reload();}};}

@@ -10,7 +10,9 @@ import {MAT_DARKW,MAT_STONE,MAT_WOOD,add,box,groundPiece,paintGround,pathInfo,pl
 import {mkCritter,sprites,updCritter} from '../core/sprites.js';
 import {barrel,bench,crate,fence,freeAt,grassScatter,newMap,plantForest,post1,postsMesh,smokeSystem,waterWheel} from './common.js';
 import {FRONT_LOG,buildHouse} from './buildings.js';
-import {FB,FIELD,cropMeshes,fireflies,glowPoints,hero,say,updCrop} from '../main.js';
+import {FB,FIELD,cropMeshes,updCrop} from '../systems/farming.js';
+import {fireflies,glowPoints} from '../systems/nightfx.js';
+import {hero,say} from '../main.js';
 
 /* ================= PETA 2: RUMAH & LADANG ================= */
 const RX0=22,RX1=27,HZ0=-20,HZ1=-14.5;

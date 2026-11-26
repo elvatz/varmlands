@@ -4,7 +4,10 @@ import {AudioSys} from '../systems/audio.js';
 import {Battle} from '../systems/battle.js';
 import {$} from './dom.js';
 import {renderer,scene} from './renderer.js';
-import {bagOpen,closeMill,closeShop,hud,millOpen,monOpen,shopOpen,talk,talking,toggleBag,toggleMon,useTool} from '../main.js';
+import {useTool} from '../systems/farming.js';
+import {closeShop,shopOpen} from '../systems/shops.js';
+import {closeMill,millOpen} from '../systems/mill.js';
+import {bagOpen,hud,monOpen,talk,toggleBag,toggleMon} from '../main.js';
 
 /* ================= INPUT ================= */
 export const keys={};export let zoomT=2;export const ZD={2:21,1:31,.5:46};
@@ -12,7 +15,7 @@ const firstGesture=()=>AudioSys.start();addEventListener('pointerdown',firstGest
 addEventListener('keydown',e=>{if(Battle.active)return;keys[e.code]=true;if(e.code==='KeyB'||e.code==='KeyI'){toggleMon(false);toggleBag();return;}if(e.code==='KeyN'){toggleBag(false);toggleMon();return;}if(e.code==='KeyH'){$('help').classList.toggle('hide');return;}if(e.code==='KeyZ')setZoom(zoomT===2?1:zoomT===1?.5:2);
   const dg=/^Digit([1-6])$/.exec(e.code);if(dg){GS.tool=+dg[1]-1;hud();AudioSys.sfx('ui');}
   if(e.code==='KeyE'||e.code==='Enter'){talk();e.preventDefault();}
-  if(e.code==='Space'||e.code==='KeyF'){if(talking||shopOpen)talk();else if(GS.M&&GS.M.id==='farm')useTool();else talk();e.preventDefault();}
+  if(e.code==='Space'||e.code==='KeyF'){if(GS.talking||shopOpen)talk();else if(GS.M&&GS.M.id==='farm')useTool();else talk();e.preventDefault();}
   if(e.code==='Escape'){if(shopOpen)closeShop();if(bagOpen)toggleBag(false);if(monOpen)toggleMon(false);if(millOpen)closeMill();}
   if(e.code==='KeyM')toggleSound();if(e.code==='KeyT')toggleTilt();if(e.code==='KeyP')postOn=!postOn;
   if(e.code==='KeyK'){renderer.shadowMap.enabled=!renderer.shadowMap.enabled;scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true);});}});

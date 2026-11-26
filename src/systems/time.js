@@ -1,0 +1,31 @@
+/* Clock, day/night lighting and sleeping. */
+import {GS} from '../core/state.js';
+import {AudioSys} from './audio.js';
+import {$,clampN} from '../core/dom.js';
+import {FOGC,scene} from '../core/renderer.js';
+import {BGU} from '../core/post.js';
+import {goMap} from '../maps/index.js';
+import {HS,INV} from './player.js';
+import {saveGame} from './save.js';
+import {FIELD,repaintTile,updCrop} from './farming.js';
+import {closeShop,shopOpen} from './shops.js';
+import {WORK} from './monsters.js';
+import {questText} from './quests.js';
+import {hero,hud,toast,toggleBag,toggleMon} from '../main.js';
+
+export let night=0;
+export async function sleep(force){if(GS.busy)return;GS.busy=true;GS.talking=null;$('dlg').classList.remove('show');if(shopOpen)closeShop();toggleBag(false);toggleMon(false);const f=$('fade');f.querySelector('span').textContent=force?'Midnight… you collapse into sleep':'Zzz…';f.classList.add('on');AudioSys.sfx('sleep');await new Promise(r=>setTimeout(r,1300));
+  GS.day++;GS.tmin=360;GS.hunger=Math.max(20,GS.hunger-20);for(const w of WORK.values())w.count=0;HS.hp=HS.mhp;HS.mp=HS.mmp;for(const m of INV.mon){m.hp=m.mhp;m.mp=m.mmp;}let grown=0;for(let i=0;i<600;i++){if(FIELD.crop[i]&&FIELD.wet[i]&&FIELD.stage[i]<3){FIELD.stage[i]++;grown++;}FIELD.wet[i]=0;if(FIELD.till[i]&&!FIELD.crop[i])FIELD.till[i]=0;if(GS.fieldCanvas)repaintTile(i);updCrop(i);}
+  f.querySelector('span').textContent='Day '+GS.day;await new Promise(r=>setTimeout(r,900));GS.busy=false;
+  if(GS.M.id!=='in:home')await goMap('in:home',[-2.1,-1.4],'down');else{hero.x=-2.1;hero.z=-1.4;hero.dir='down';f.classList.remove('on');}
+  saveGame();hud();toast(grown?grown+' crops grew overnight':'A bright morning. Don’t forget to water!');}
+const LKEY=[[6,[1,.8,.6],1.9,.8,[1,.9,.8]],[9,[1,.886,.72],2.6,.95,[1,1,1]],[15.5,[1,.886,.72],2.6,.95,[1,1,1]],[18,[1,.6,.34],1.9,.76,[1.06,.78,.6]],[19.8,[.46,.56,.9],.95,.6,[.42,.5,.82]],[24,[.4,.5,.88],.8,.55,[.34,.42,.76]]];
+function dayLight(){const h=GS.tmin/60;let i=0;while(i<LKEY.length-2&&h>LKEY[i+1][0])i++;const A=LKEY[i],B=LKEY[i+1],k=clampN((h-A[0])/(B[0]-A[0]),0,1),L=(a,b)=>a+(b-a)*k;
+  GS.sun.color.setRGB(L(A[1][0],B[1][0]),L(A[1][1],B[1][1]),L(A[1][2],B[1][2]));GS.sun.intensity=L(A[2],B[2]);GS.hemi.intensity=L(A[3],B[3]);
+  const t=[0,1,2].map(j=>L(A[4][j],B[4][j]));BGU.uDay.value.set(t[0],t[1],t[2]);scene.fog.color.setRGB(FOGC.r*t[0],FOGC.g*t[1],FOGC.b*t[2]);night=clampN((h-17.6)/2,0,1);BGU.uNight.value=night;
+  if(GS.M.indoor){GS.sun.color.setRGB(1,.86,.68);GS.sun.intensity=1.5;GS.hemi.intensity=1.05;BGU.uDay.value.set(0,0,0);BGU.uNight.value=0;scene.fog.color.setRGB(.03,.025,.04);}}
+let lastMin=-1;
+export function clockText(){const h=Math.floor(GS.tmin/60)%24,m=Math.floor(GS.tmin%60/10)*10,ph=GS.tmin<660?'Morning':GS.tmin<900?'Noon':GS.tmin<1110?'Evening':'Night';return'Day '+GS.day+' · '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+' '+ph;}
+export function updTime(dt){GS.tmin+=dt*60/42;GS.hunger=Math.max(0,GS.hunger-dt*100/((hero.moving?(hero.run?9:15):40)*42));const mm=Math.floor(GS.tmin/10);if(mm!==lastMin){lastMin=mm;$('day').textContent=clockText();const hg=$('hung');hg.textContent=GS.hunger<=0?'Hungry!':'Fullness '+Math.round(GS.hunger)+'%';hg.classList.toggle('low',GS.hunger<20);$('questT').textContent=questText();}
+  if(GS.hunger<=0&&!GS.wasHungry){GS.wasHungry=true;toast('You’re hungry! You can only walk. Eat bread or crops from your Bag (B).');AudioSys.sfx('deny');}else if(GS.hunger>0)GS.wasHungry=false;
+  if(GS.tmin>=1440&&!GS.busy&&!GS.talking)sleep(true);dayLight();}

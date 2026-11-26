@@ -15,13 +15,15 @@ import {monOpen} from '../ui/monsters.js';
 import {hero} from '../core/hero.js';
 import {HOE,toolName} from './tools.js';
 import {chop,nearTree} from './trees.js';
+import {startFishing} from './fishing.js';
+import {mineRock,nearRock} from './mining.js';
 
 /* ================= PETA 2: RUMAH & LADANG ================= */
 export const FB={x0:-12,z0:-6,w:30,h:20};
 export const FIELD={till:new Uint8Array(600),wet:new Uint8Array(600),crop:new Array(600).fill(''),stage:new Uint8Array(600)};
 export let cropMeshes={};
-export const TOOLS=['hand','hoe','can','lobak','tomat','labu','axe'],TOOLN={hand:'Hand / Harvest',hoe:'Hoe',can:'Watering Can',lobak:'Turnip Seeds',tomat:'Tomato Seeds',labu:'Pumpkin Seeds',axe:'Axe'};
-export const toolLabel=k=>k==='hoe'||k==='axe'?toolName(k):TOOLN[k];
+export const TOOLS=['hand','hoe','can','lobak','tomat','labu','axe','pick','rod'],TOOLN={hand:'Hand / Harvest',hoe:'Hoe',can:'Watering Can',lobak:'Turnip Seeds',tomat:'Tomato Seeds',labu:'Pumpkin Seeds',axe:'Axe'};
+export const toolLabel=k=>k==='pick'?(INV.tools.pick?toolName('pick'):'Pickaxe (not yet)'):k==='rod'?(INV.items['Fishing Rod']?'Fishing Rod':'Fishing Rod (Item Shop)'):k==='hoe'||k==='axe'?toolName(k):TOOLN[k];
 export function fieldIdx(x,z){const tx=Math.floor(x-FB.x0),tz=Math.floor(z-FB.z0);if(tx<0||tz<0||tx>=FB.w||tz>=FB.h)return -1;return tz*FB.w+tx;}
 export function repaintTile(i){const g=GS.fieldCanvas.getContext('2d');paintFieldTile(g,i%FB.w,Math.floor(i/FB.w),{till:FIELD.till[i],wet:FIELD.wet[i],crop:FIELD.crop[i],stage:FIELD.stage[i]});GS.fieldTex.needsUpdate=true;}
 const _m=new THREE.Matrix4(),_p=new THREE.Vector3(),_q=new THREE.Quaternion(),_s=new THREE.Vector3();
@@ -31,6 +33,9 @@ export function facing(){const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[
 export function hoeArea(i){const T=HOE[INV.tools.hoe],d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[hero.dir],tx=i%FB.w,tz=Math.floor(i/FB.w),out=[],h=(T.wide-1)/2;
   for(let f=0;f<T.len;f++)for(let w=-h;w<=h;w++){const x=tx+d[0]*f-d[1]*w,z=tz+d[1]*f+d[0]*w;if(x>=0&&z>=0&&x<FB.w&&z<FB.h)out.push(z*FB.w+x);}return out;}
 export function useTool(){if(!hero||GS.talking||shopOpen||bagOpen||monOpen||millOpen||GS.busy)return;const k=TOOLS[GS.tool];
+  if(GS.fishing)return;
+  if(k==='rod'){startFishing();hud();return;}
+  if(k==='pick'){const r=nearRock();if(r)mineRock(r);else{toast(GS.M.mine?'Face a rock to mine it':'Rocks to mine are down in the Old Mine');AudioSys.sfx('deny');}hud();return;}
   if(k==='axe'){const t=nearTree();if(t)chop(t);else{toast('Face a tree with a red ribbon to chop it');AudioSys.sfx('deny');}hud();return;}
   if(GS.M.id!=='farm'){if(nearTree())toast('Select the Axe (7) to chop');return;}
   const [fx,fz]=facing(),i=fieldIdx(fx,fz);
@@ -47,6 +52,6 @@ export function useTool(){if(!hero||GS.talking||shopOpen||bagOpen||monOpen||mill
     else if(FIELD.crop[i]){toast('Not ready yet — water it and sleep to pass the day');}}
   hud();}
 /* hotbar icons; hoe and axe show their tier colour, so call again after an upgrade */
-export function refreshToolIcons(){document.querySelectorAll('#bar button').forEach((b,i)=>{const k=TOOLS[i];b.querySelector('img').src=toolIcon(k,INV.tools[k]).toDataURL();});}
+export function refreshToolIcons(){document.querySelectorAll('#bar button').forEach((b,i)=>{const k=TOOLS[i];b.querySelector('img').src=toolIcon(k,INV.tools[k]||1).toDataURL();b.style.opacity=(k==='pick'&&!INV.tools.pick)||(k==='rod'&&!INV.items['Fishing Rod'])?.45:'';});}
 refreshToolIcons();
 document.querySelectorAll('#bar button').forEach((b,i)=>{b.onclick=()=>{GS.tool=i;hud();AudioSys.sfx('ui');};});

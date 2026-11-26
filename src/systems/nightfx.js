@@ -5,6 +5,7 @@ import {cv} from '../art/chars.js';
 import {TX} from '../core/renderer.js';
 import {night} from './time.js';
 import {hero} from '../core/hero.js';
+import {INV} from './player.js';
 
 let GLOWT=null;function glowTex(){if(GLOWT)return GLOWT;const c=cv(64,64),x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,236,170,1)');gr.addColorStop(.25,'rgba(255,190,90,.55)');gr.addColorStop(1,'rgba(255,160,60,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return GLOWT=TX(c,null,null,{smooth:1,nomip:1});}
 export function glowPoints(Mp){const P=Mp.lampPos;if(!P||!P.length)return;const pos=new Float32Array(P.length*3);P.forEach((p,i)=>{pos[i*3]=p[0];pos[i*3+1]=p[1];pos[i*3+2]=p[2];});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
@@ -19,5 +20,6 @@ export function updNight(T){const k=GS.M.indoor?1:night;if(GS.M.glow)GS.M.glow.m
         const f=night*Math.pow(Math.max(0,Math.sin(T*1.8+ph*4)),2);c[i*3]=f*.75;c[i*3+1]=f;c[i*3+2]=f*.25;});F.pts.geometry.attributes.position.needsUpdate=true;F.pts.geometry.attributes.color.needsUpdate=true;}}
   // tiga lampu titik terdekat
   const L=GS.M.lampPos||[];const near=k>.02?L.map(p=>[Math.hypot(p[0]-hero.x,p[2]-hero.z),p]).sort((a,b)=>a[0]-b[0]):[];
-  PLS.forEach((pl,i)=>{const e=near[i];if(e&&e[0]<26){pl.position.set(e[1][0],e[1][1]+(GS.M.indoor?0:.3),e[1][2]+.4);pl.intensity=(GS.M.indoor?9:26)*k*(.94+.06*Math.sin(T*8+i));}else pl.intensity=0;});}
+  if(GS.M.dark&&INV.items.Lantern)near.unshift([0,[hero.x,hero.y+2.8,hero.z-1.4],1]);
+  PLS.forEach((pl,i)=>{const e=near[i];if(e&&e[0]<26){pl.position.set(e[1][0],e[1][1]+(GS.M.indoor?0:.3),e[1][2]+.4);pl.intensity=(e[2]?11:GS.M.indoor?9:26)*k*(.94+.06*Math.sin(T*8+i));}else pl.intensity=0;});}
 export const PLS=[];

@@ -12,12 +12,13 @@ import {FRONT_LOG,buildHouse} from './buildings.js';
 import {fireflies,glowPoints} from '../systems/nightfx.js';
 import {say} from '../ui/dialog.js';
 import {hero} from '../core/hero.js';
+import {QUEST} from '../systems/player.js';
 
 /* ================= PETA 1: DESA WILLOWMERE ================= */
 const RZ0=1.5,RZ1=7.2,TERR=-24,TERH=1.6,STZ=-21.4,BR={x:1.25,z0:.9,z1:7.8,peak:.75};
 const deckY=z=>BR.peak*Math.sin(Math.PI*(z-BR.z0)/(BR.z1-BR.z0));
 export async function buildVillage(){
-  const Mp=newMap('village',{bounds:[-39,40,-40,19.5],cam:[-26,26,-36,15],edgeZ:-56,zone:['Ashenwood Woodlands','Willowmere Village']});
+  const Mp=newMap('village',{fishSpot:'river',waterY:-.72,bounds:[-39,40,-40,19.5],cam:[-26,26,-36,15],edgeZ:-56,zone:['Ashenwood Woodlands','Willowmere Village']});
   Mp.gh=(x,z)=>{if(Math.abs(x)<1.02&&z>BR.z0&&z<BR.z1)return deckY(z);if(z<TERR)return TERH;
     if(z<STZ&&Math.abs(x)<1.42)return Math.min(TERH,Math.ceil((STZ-z)/((STZ-TERR)/8)-.001)*TERH/8);if(z>RZ0-.05&&z<RZ1+.05)return -9;return 0;};
   Mp.waterD=(x,z)=>Math.max(0,z<RZ0?RZ0-z:z>RZ1?z-RZ1:0);
@@ -45,7 +46,7 @@ export async function buildVillage(){
     {p:[[0,7.4],[.5,10],[1.4,13],[2,17],[2.4,21]],w:1.05},{p:[[1,11.5],[-8,12.2],[-20,12.6],[-32,12.3],[-48,12]],w:1},
     {p:[[0,1.2],[0,-21.6]],w:1.3,cob:.8},{p:[[-1,-5.5],[-8,-4.4],[-16.3,-3.6]],w:.75},{p:[[1,-5.5],[7,-4],[12.6,-3.3]],w:.85,cob:.45},
     {p:[[-1,-14],[-5,-15.2],[-8,-15.5]],w:.7},{p:[[1,-14],[10,-14.2],[20,-13.7],[28.1,-14.5]],w:.85,cob:.45},{p:[[-8,-4.4],[-20,-6.5],[-28,-10]],w:.65},
-    {p:[[.6,-.4],[10,.2],[23.4,.6]],w:.6},{p:[[0,-24],[0,-28]],w:1.2,cob:1.2},{p:[[-1.2,-25.4],[-12,-25.6],[-20,-26.6],[-25.3,-29.2]],w:.7},{p:[[17,-10.4],[23.5,-10.6]],w:1.5}],
+    {p:[[.6,-.4],[10,.2],[23.4,.6]],w:.6},{p:[[0,-24],[0,-28]],w:1.2,cob:1.2},{p:[[-1.2,-25.4],[-12,-25.6],[-20,-26.6],[-25.3,-29.2]],w:.7},{p:[[-2.6,-25.4],[-6,-28.6],[-6,-41]],w:.9},{p:[[17,-10.4],[23.5,-10.6]],w:1.5}],
     plazas:[{x:0,z:-9,r:3.8,cob:2.4}],tint:(x,z)=>z<TERR?.3:0,
     ao:HOUSES.map(h=>[h.x-h.w/2,h.x+h.w/2,h.z-h.d/2,h.z+h.d/2,0,(h.y||0)>0?(z=>z<TERR):(z=>z>TERR)]),
     shade:(x,z)=>{let a=1;if(z<TERR&&z>TERR-.6)a*=.8+.2*(TERR-z)/.6;if(z>TERR&&z<TERR+.7&&Math.abs(x)>1.5)a*=.65+.35*(z-TERR)/.7;if(z<RZ0&&z>RZ0-.4)a*=.85;return a;}};
@@ -85,6 +86,13 @@ export async function buildVillage(){
     const logs=STD(TX(woodLogsTex(),1,1));box(.9,.9,2.4,logs,-27.7,y+.45,-31.6);box(.9,.6,1.6,logs,-27.7,y+1.2,-31.6);Mp.coll.push({x0:-28.2,x1:-27.2,z0:-32.8,z1:-30.4});
     const lm=STD(TX(stumpTex(),2,1));for(const [x,z,r,l] of [[-22,-34.8,.3,2.6],[-30.4,-30.6,1.4,2.2]]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.36,.4,l,10),lm);m.rotation.z=Math.PI/2;m.rotation.y=r;m.position.set(x,y+.38,z);add(m);Mp.coll.push({cx:x,cz:z,r:.9});}
     for(const s of [-1,1])for(const t of [-1,1])box(.08,.8,.08,MAT_DARKW,-19.4+s*.5,y+.4,-28.6+t*.25);box(1.3,.1,.5,MAT_WOOD,-19.4,y+.8,-28.6);box(.5,.36,1.7,lm,-19.4,y+1.03,-28.6);Mp.coll.push({x0:-20.1,x1:-18.7,z0:-29.5,z1:-27.7});}
+  // W5: the mountain-pass gate north of the Chief's house (wrecked until the pass quest is done)
+  {const y=TERH,rk=STD(TX(stoneTile(33),1,1));for(const x of [-9,-3]){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(1,0),rk);m.position.set(x,y+.6,-39);m.scale.set(1.2,1.1,1);add(m);Mp.coll.push({cx:x,cz:-39,r:1.15});}
+    const g=new THREE.Group();Mp.group.add(g);const r0=GS.ROOT;GS.ROOT=g;
+    for(const x of [-7.6,-4.4])box(.22,1.5,.22,MAT_DARKW,x,y+.75,-38.9);box(3.6,.14,.12,MAT_WOOD,-6,y+1.1,-38.9,{ry:.12});box(3.4,.14,.12,MAT_WOOD,-6.1,y+.55,-38.9,{ry:-.18});
+    for(const [x,s] of [[-6.6,.5],[-5.2,.7],[-6,.45]]){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),rk);m.position.set(x,y+s*.6,-38.5);add(m);}
+    GS.ROOT=r0;const coll={x0:-8,x1:-4,z0:-40.2,z1:-38.2},inter={x:-6,z:-37.4,r:1.6,label:'Read the notice',act:()=>say('Mountain Pass',['A rockslide has wrecked the gate. A notice reads: “Closed by order of Chief Oswin.”'])};
+    Mp.coll.push(coll);Mp.inter.push(inter);Mp.gate={g,coll,inter};if(QUEST.pass)openGate(Mp);}
   post1(signpostSpr('Carpenter','← Hill path'),-3.1,-22.6);Mp.coll.push({cx:-3.1,cz:-22.6,r:.25});
   Mp.inter.push({x:-3.1,z:-22.3,r:1.4,label:'Read sign',act:()=>say('Signpost',['Up the steps, then west along the hill: Wendel’s Carpenter Workshop.','Bigger houses, kitchens and furniture, made to order.'])});
   const wheel=waterWheel(24.5,-.15,2.25,1.45);
@@ -147,5 +155,7 @@ export async function buildVillage(){
   npc('washer',-24,-3.6,{wander:1,name:'Elsa',lines:['Lovely weather. The laundry will dry fast today.']});
   Mp.lampPos=lamps.map(l=>[l.x,l.y+1.5,l.z]);glowPoints(Mp);fireflies(Mp,26,-30,30,-22,16);
   Mp.anim=(dt,T)=>{wt.offset.x-=dt*.07;wt.offset.y=Math.sin(T*.6)*.02;wheel.rotation.z-=dt*.55;cloths.forEach((c,i)=>{c.rotation.x=Math.sin(T*2.2+i)*.18+.1;c.rotation.y=Math.sin(T*1.3+i*2)*.12;});};
-  Mp.exit=()=>hero.x<-37.6?['farm',[39.5,-9],'left']:null;
+  Mp.exit=()=>hero.x<-37.6?['farm',[39.5,-9],'left']:QUEST.pass&&hero.z<-39.5&&Math.abs(hero.x+6)<2.2?['mountain',[0,13.8],'up']:null;
   return Mp;}
+/* W5: clear the pass gate (called on build and when the Chief's pass quest completes) */
+export function openGate(Mp){const G=Mp&&Mp.gate;if(!G||G.open)return;G.open=true;Mp.group.remove(G.g);Mp.coll.splice(Mp.coll.indexOf(G.coll),1);Mp.inter.splice(Mp.inter.indexOf(G.inter),1);}

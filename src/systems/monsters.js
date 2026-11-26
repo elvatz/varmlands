@@ -16,6 +16,7 @@ import {hud,toast} from '../ui/hud.js';
 import {monOpen,renderMon} from '../ui/monsters.js';
 import {hero} from '../core/hero.js';
 import {homeWake} from './house.js';
+import {FISH,stopFishing} from './fishing.js';
 
 /* ================= JENDELA MONSTER & TUGAS LADANG ================= */
 export const JOBS={mochi:{id:'water',name:'Watering',desc:'Waters dry tiles that have seeds or crops'},jamoo:{id:'harvest',name:'Harvesting',desc:'Picks ripe crops into your bag'}};
@@ -47,9 +48,9 @@ export function updWorkers(dt){const farm=MAPS.farm,vis=GS.M&&GS.M.id==='farm';
 
 /* ================= PERTEMUAN MONSTER ================= */
 export async function startBattle(c){if(GS.busy||Battle.active)return;GS.busy=true;hero.moving=false;const f=$('fade');f.querySelector('span').textContent='!';f.classList.add('on');AudioSys.sfx('encounter');await new Promise(r=>setTimeout(r,420));
-  const T=['mochi','jamoo','tanduk'],types=[c.kind];if(Math.random()<.5)types.push(T[Math.random()*3|0]);if(HS.lv>=3&&Math.random()<.45)types.push(T[Math.random()*3|0]);
-  const enemies=types.map(t=>mkMon(t,Math.max(1,Math.min(9,HS.lv-1+(Math.random()*2|0)))));const partner=INV.partner>=0?INV.mon[INV.partner]:null;
-  AudioSys.mode('battle');const pr=Battle.start({hero:HS,partner,enemies,items:INV.items,crops:INV.crop,bonus:bonus(),canCatch:n=>INV.mon.length+n<6});f.classList.remove('on');
+  stopFishing();const T=GS.M.monPool||['mochi','jamoo','tanduk'],types=[c.kind];if(Math.random()<.5)types.push(T[Math.random()*T.length|0]);if((HS.lv>=3||GS.M.mine)&&Math.random()<.45)types.push(T[Math.random()*T.length|0]);
+  const enemies=types.map(t=>mkMon(t,GS.M.monLv?Math.max(1,GS.M.monLv-1+(Math.random()*3|0)):Math.max(1,Math.min(9,HS.lv-1+(Math.random()*2|0)))));const partner=INV.partner>=0?INV.mon[INV.partner]:null;
+  AudioSys.mode('battle');const pr=Battle.start({hero:HS,partner,enemies,items:INV.items,crops:INV.crop,fish:Object.keys(FISH),bg:GS.M.mine?'cave':'forest',bonus:bonus(),canCatch:n=>INV.mon.length+n<6});f.classList.remove('on');
   const r=await pr;AudioSys.mode('field');const msg=[];
   if(r.win){INV.gold+=r.gold;if(gainExp(HS,r.exp,true))msg.push('Hero reached Lv'+HS.lv+'!');if(partner&&partner.hp>0&&gainExp(partner,r.exp,false))msg.push(partner.name+' reached Lv'+partner.lv+'!');}
   for(const m of r.captured){INV.mon.push(m);if(INV.partner<0){INV.partner=INV.mon.length-1;msg.push(m.name+' is now your partner!');}else msg.push(m.name+' joined your monster friends.');}

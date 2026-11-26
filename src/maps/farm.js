@@ -20,7 +20,7 @@ import {buildHomeExterior} from '../systems/house.js';
 /* ================= PETA 2: RUMAH & LADANG ================= */
 const RX0=22,RX1=27,HZ0=-20,HZ1=-14.5;
 export async function buildFarm(){
-  const Mp=newMap('farm',{bounds:[-45,43,-27,21],cam:[-28,30,-22,14],edgeZ:-50,zone:['Willowmere Outskirts','Home & Farm']});
+  const Mp=newMap('farm',{fishSpot:'river',waterY:-.72,bounds:[-45,43,-27,21],cam:[-28,30,-22,14],edgeZ:-50,zone:['Willowmere Outskirts','Home & Farm']});
   const BZ=-9;
   Mp.gh=(x,z)=>{if(x>RX0-.05&&x<RX1+.05){if(Math.abs(z-BZ)<1.05)return .08;return -9;}if(x>RX1-.05&&z>HZ0-.05&&z<HZ1+.05)return -9;return 0;};
   Mp.waterD=(x,z)=>Math.min(Math.max(0,x<RX0?RX0-x:x>RX1?x-RX1:0),x>RX1?Math.max(0,z<HZ0?HZ0-z:z>HZ1?z-HZ1:0):99);

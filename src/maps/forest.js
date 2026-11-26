@@ -23,7 +23,7 @@ import {plantMarkedTrees} from '../systems/trees.js';
 /* ================= PETA 3: PADANG HUTAN ASHENWOOD ================= */
 const POND={x:-6,z:-12,r:3.4};
 export async function buildForest(){
-  const Mp=newMap('forest',{bounds:[-38,41.5,-22,16],cam:[-26,28,-18,10],edgeZ:-50,zone:['Ashenwood Woodlands','Ashenwood Glade']});
+  const Mp=newMap('forest',{fishSpot:'pond',waterY:.05,bounds:[-38,41.5,-22,16],cam:[-26,28,-18,10],edgeZ:-50,zone:['Ashenwood Woodlands','Ashenwood Glade']});
   Mp.gh=(x,z)=>Math.hypot(x-POND.x,z-POND.z)<POND.r-.2?-9:0;Mp.waterD=(x,z)=>Math.max(0,Math.hypot(x-POND.x,z-POND.z)-POND.r)*1.6;
   GS.M=Mp;GS.ROOT=Mp.group;scene.add(Mp.group);
   const P={paths:[{p:[[52,0],[30,.5],[18,-3],[6,-2],[-6,2],[-18,0],[-30,-2]],w:1.1},{p:[[6,-2],[0,-7],[-2.6,-9.6]],w:.7},{p:[[-6,2],[-10,8],[-16,11]],w:.6}],plazas:[{x:-31,z:-2,r:3.2,cob:2.3}],tint:()=>-.55,

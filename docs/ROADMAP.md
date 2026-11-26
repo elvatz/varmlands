@@ -11,7 +11,8 @@ Core loop: farm → food → energy → mine/expedition → materials → tools 
 ## W2 – Wood, tool tiers, blacksmith
 - [x] Marked trees can be chopped; each tree type needs an axe tier; trees regrow after some days.
 - [x] Tiers Stone → Copper → Iron for the axe and the hoe.
-- [ ] Silver / Gold / Diamond tiers; pickaxe and watering-can tiers (need ore from the W5 mine).
+- [x] Pickaxe tiers Stone → Copper → Iron → Silver → Gold (W5, from mine ore).
+- [ ] Silver / Gold / Diamond tiers for axe and hoe; watering-can tiers.
 - [x] Higher hoe tier tills more tiles at once and costs less hunger.
 - [x] Blacksmith crafts/upgrades tools and weapons from materials in the bag + gold (Forge tab; wooden gear for now).
 
@@ -23,14 +24,14 @@ Core loop: farm → food → energy → mine/expedition → materials → tools 
 - [ ] Storage room and a bigger monster pen (later, once items stack in storage and monsters live at home).
 
 ## W4 – Fishing
-- Spots: village river, farm river, forest pond.
-- Mini-game: cast → wait → pull quickly on the bite (tighter window for rare fish) → short tug of war.
-- Fish vary by spot and hour; used for cooking and as favourite food of water monsters.
+- [x] Spots: village river, farm river, forest pond (+ Greywind Lake in the mountains).
+- [x] Mini-game: cast → wait → pull quickly on the bite (tighter window for rare fish) → short tug of war.
+- [x] Fish vary by spot and hour; used for cooking and as favourite food of water monsters (Snapclaw loves Minnows). Fishing log in the Bag.
 
 ## W5 – North: mountains & mine dungeon
-- Mountain map north of the village (unlocked by a chief quest).
-- Multi-floor mine: Stone → Copper → Iron → Silver → Gold → Diamond (deepest).
-- Pickaxe tier gates ore; lantern for dark floors; cave monsters; lift/save every few floors.
+- [x] Mountain map north of the village (Greywind Pass), unlocked by a chief quest.
+- [x] Multi-floor mine: Stone → Copper → Iron → Silver → Gold → Diamond (deepest, floor 12).
+- [x] Pickaxe tier gates ore; lantern for dark floors; cave monsters; lift/save every few floors.
 
 ## W6 – Monsters: rarity, bosses, evolution
 - Common / Rare / Epic / Legendary (time, weather or floor specific; harder to tame).

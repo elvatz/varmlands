@@ -65,3 +65,64 @@ Small choices made while implementing, so nobody has to rediscover them.
 - **The shop window's tabs are now a small registry** (`registerTab(key, label, render)` plus a `shopRow` helper in `systems/shops.js`). The fixed Buy/Sell/Forge buttons became `#shopTabs`.
 - **Save:** `house`, `furn`, `decor` and `buff` were added to `saveGame()` and `loadGame()`.
 - **Debug helpers** on `window.__vil`: `house()`, `decor()`, `furn()`, `place(id)`, `pickUp()`, `near()`, `buff()`. New debug spots: `#carpenter`, `#in-carp`.
+
+## W4 – Fishing
+- **The rod** is an item, Fishing Rod (150 G at Bram's Item Shop), used from hotbar slot **9**. Rods have no tiers yet.
+- **Spots:** each map declares `fishSpot` and `waterY`. The village river and farm river are `river`, the forest pond is `pond`, and the new mountain lake (Greywind Lake) is `lake`. You fish while facing water 1.2–2.4 tiles ahead.
+- **Mini-game** (`systems/fishing.js`). The hero can't move during it; Esc or E reels in.
+  1. *Cast:* costs 0.5 fullness. Pressing Space before the bite scares the fish away.
+  2. *Bite:* react within 0.9 s (common), 0.6 s (uncommon) or 0.42 s (rare).
+  3. *Tug of war:* hold Space to raise line tension and release to lower it. The fish pulls randomly. Keep the marker in the green zone to fill the catch bar. Tension at 100% snaps the line; at 0% the fish slips off. There's a 12 s time limit.
+  4. Rarer fish have a narrower zone, pull harder and take longer to land.
+- **Fish table:**
+
+  | Fish | Spot | Hours | Rarity | Price |
+  |---|---|---|---|---|
+  | Minnow | all spots | any | common | 12 G |
+  | River Trout | river | 05–19 | common | 35 G |
+  | Silver Carp | river | 06–11, 16–20 | uncommon | 70 G |
+  | Golden Eel | river | 19–05 | rare | 220 G |
+  | Pond Perch | pond | any | common | 30 G |
+  | Mud Catfish | pond | 17–05 | uncommon | 80 G |
+  | Lily Koi | pond | 06–10 | rare | 260 G |
+  | Ice Char | lake | any | uncommon | 90 G |
+  | Crystal Pike | lake | 04–08, 20–24 | rare | 320 G |
+
+- **Where fish go:** catches go to `INV.items`. A fishing log in the Bag (`INV.fishLog`) shows every species, with `???` plus its spot, hour and rarity for ones you haven't caught yet.
+- **Uses:**
+  - Bram buys fish; the Sell tab lists only fish and ore you carry.
+  - Kitchen recipes: Grilled Fish (any fish), Fisherman’s Stew (2 fish + Tomato, DEF +3) and Golden Eel Bowl (Golden Eel + Turnip, ATK +6). "Any fish" means a common or uncommon one; rare fish are never used up by accident.
+  - Fish can be thrown in battle (Feed menu).
+- **The first water monster** comes early, because the roadmap ties fish to water monsters: **Snapclaw**, a cave crab in the mine that loves Minnows. Rarity, bosses and evolution stay in W6.
+
+## W5 – Mountains & the Old Mine
+- **Unlock:** a new Chief quest (step 5) asks for 1 fish and 10 Wood to rebuild the wrecked gate of the mountain pass, behind his house at (-6, -39) on the hill. The reward is the gate opening, a Stone Pickaxe and 200 G. Old saves that had finished every quest get this step automatically. The old turnip-for-wheat trade is still step 6.
+- **Greywind Pass** (`maps/mountain.js`) is a new map north of the village. It has a natural rock cliff (a new `rockFaceTex` texture, not masonry) with the mine mouth, rails and a cart, the mine lift, Greywind Lake, boulders, pines and a few marked trees (mostly Ironwood).
+- **Old Mine** (`systems/mining.js`): 12 floors with two per ore zone — Stone Halls, Copper Vein, Iron Deeps, Silver Grotto, Gold Caverns, Diamond Depths.
+  - Each floor is generated from (floor, day). Mined rocks come back every morning, because sleeping discards the built floors.
+  - Ladders link the floors. The bottom floor (12) has no ladder down and is rich in Diamond.
+- **Pickaxe tiers:** Stone → Copper → Iron → Silver → Gold, hotbar slot **8**.
+
+  | Rock | Pickaxe needed | Swings at that tier |
+  |---|---|---|
+  | Stone, Copper Ore | Stone | 2 / 3 |
+  | Iron Ore | Copper | 3 |
+  | Silver Ore | Iron | 3 |
+  | Gold Ore | Silver | 3 |
+  | Diamond | Gold | 4 |
+
+  Each tier above the minimum takes one swing fewer. Ore drops 1–2 pieces; Stone and Diamond drop 1.
+- **Blacksmith pickaxe upgrades:** Copper 8 Copper Ore + 10 Stone + 300 G · Iron 10 Iron Ore + 10 Stone + 700 G · Silver 10 Silver Ore + 1,500 G · Gold 12 Gold Ore + 3,000 G. Axe and hoe recipes are unchanged. Silver/Gold axe and hoe and watering-can tiers stay open in W2.
+- **Lanterns:** floors 5–12 are dark. Without a Lantern (an existing Item Shop item) you see only shapes. With one, a soft light follows the hero.
+- **Lift and save:** the first floor of every zone (1, 3, 5, 7, 9, 11) has a lift and a save crystal (heals and saves). The lift (also at the mine mouth) goes to any lift floor you have reached. Saved in `INV.mine = {deep, lifts}`. Reloading a save made inside the mine puts you at the mine mouth.
+- **Cave monsters** chase you like forest monsters and fight on a cave battle background. Their level rises with depth.
+
+  | Monster | Loves |
+  |---|---|
+  | Cave Bat | Tomatoes |
+  | Pebblet (rock golem) | Pumpkins |
+  | Snapclaw (crab) | Minnows |
+
+- **Hotbar:** it now shows on every outdoor map and in the mine. Slots 8 and 9 look dimmed until you own the tool.
+- **Save:** `mine`, `fishLog` and `tools.pick` were added to `saveGame()` and `loadGame()`. `QUEST.pass` is saved inside QUEST.
+- **Debug:** spots `#pass`, `#mountain`, `#lake`, `#mine1` … `#mine12`. `window.__vil` gains `mine()`, `rocks()`, `fishing()`, `fishKey()`, `maps()` and `spots()`.

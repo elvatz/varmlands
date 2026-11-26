@@ -1,20 +1,25 @@
 import {AudioSys} from './audio.js';
-import {battleBG,cmdIcon,cropSpr,heroFace,hsh,monSpr} from '../art/art.js';
+import {battleBG,cmdIcon,cropSpr,heroFace,hsh,itemIcon,monSpr} from '../art/art.js';
 import {HERO,mirror} from '../art/chars.js';
 /* ================= PERTARUNGAN TURN-BASED (gaya FFV, ATB mode tunggu) ================= */
 export const MONS={
   mochi:{name:'Mochi',hp:26,atk:7,def:2,spd:5,exp:8,gold:12,food:'lobak',skill:{n:'Healing Jelly',mp:3,type:'heal',pow:18},desc:'A bouncy slime. Loves Turnips.'},
   jamoo:{name:'Jamoo',hp:34,atk:8,def:4,spd:3,exp:11,gold:16,food:'tomat',skill:{n:'Sleep Spores',mp:3,type:'sleep'},desc:'A walking mushroom. Loves Tomatoes.'},
-  tanduk:{name:'Bunhorn',hp:30,atk:11,def:3,spd:8,exp:14,gold:20,food:'labu',skill:{n:'Headbutt',mp:3,type:'atk',pow:1.7},desc:'A horned rabbit. Loves Pumpkins.'}};
-export const FOODN={lobak:'Turnip',tomat:'Tomato',labu:'Pumpkin'};
+  tanduk:{name:'Bunhorn',hp:30,atk:11,def:3,spd:8,exp:14,gold:20,food:'labu',skill:{n:'Headbutt',mp:3,type:'atk',pow:1.7},desc:'A horned rabbit. Loves Pumpkins.'},
+  // W5 cave monsters (Old Mine)
+  batto:{name:'Cave Bat',hp:24,atk:9,def:2,spd:10,exp:12,gold:18,food:'tomat',skill:{n:'Sonic Screech',mp:3,type:'sleep'},desc:'A fluttering cave bat. Loves Tomatoes.'},
+  pebble:{name:'Pebblet',hp:42,atk:10,def:8,spd:3,exp:16,gold:26,food:'labu',skill:{n:'Rock Slam',mp:3,type:'atk',pow:1.8},desc:'A little rock golem. Loves Pumpkins.'},
+  crab:{name:'Snapclaw',hp:34,atk:12,def:6,spd:6,exp:18,gold:30,food:'Minnow',skill:{n:'Bubble Shield',mp:3,type:'heal',pow:20},desc:'A crab from the underground pools. Loves Minnows.'}};
+export const FOODN={lobak:'Turnip',tomat:'Tomato',labu:'Pumpkin',Minnow:'Minnow'};
+export const CROPS=['lobak','tomat','labu'];
 export function mkMon(type,lv){const B=MONS[type],k=1+.18*(lv-1);return{type,name:B.name,lv,exp:0,hp:Math.round(B.hp*k),mhp:Math.round(B.hp*k),mp:9,mmp:9,atk:Math.round(B.atk*k),def:Math.round(B.def*k),spd:B.spd};}
 export const Battle=(()=>{
   let active=false,S=null,g,raf,done,last=0,O=null,panelC='';
   const el=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),sfx=k=>{try{AudioSys.sfx(k);}catch(e){}};
   const EPOS=[[92,84],[44,99],[136,106]],PPOS=[[236,86],[274,104]];const IC={};const ic=k=>IC[k]||(IC[k]=cmdIcon(k).toDataURL());let FACE=null;const MFACE={};
   const face=u=>u.kind==='hero'?(FACE||(FACE=heroFace().toDataURL())):(MFACE[u.type]||(MFACE[u.type]=monSpr(u.type,0).toDataURL()));
-  let BG=null;const MS={};
-  function prep(){if(!BG)BG=battleBG();for(const t in MONS)if(!MS[t])MS[t]={r:[monSpr(t,0),monSpr(t,1)],l:[mirror(monSpr(t,0)),mirror(monSpr(t,1))]};}
+  let BG=null;const MS={},BGS={};
+  function prep(){const bk=O.bg||'forest';BG=BGS[bk]||(BGS[bk]=battleBG(bk));for(const t in MONS)if(!MS[t])MS[t]={r:[monSpr(t,0),monSpr(t,1)],l:[mirror(monSpr(t,0)),mirror(monSpr(t,1))]};}
   const alive=u=>!u.gone&&u.ref.hp>0,foes=()=>S.U.filter(u=>u.side==='E'&&alive(u)),pals=()=>S.U.filter(u=>u.side==='P'&&alive(u));
   const eff=(u,k)=>u.ref[k]+(u.kind==='hero'?(O.bonus[k]||0):0);
   function fit(){const st=el('bstage'),w=Math.min(innerWidth,innerHeight*16/9);st.style.width=w+'px';st.style.height=w*9/16+'px';st.style.fontSize=Math.max(9,w/46)+'px';}
@@ -38,9 +43,9 @@ export const Battle=(()=>{
     await wait(420);a.dx=0;if(t.ref.hp<=0){if(t.side==='E'){t.fade=.001;S.exp+=MONS[t.type].exp*t.ref.lv;S.gold+=MONS[t.type].gold;await wait(450);t.gone=true;}else{say(t.ref.name+' is down!');await wait(700);say('');}}}
   async function heal(a,t,amt){a.act=.3;fx(t,'heal');sfx('heal');const v=Math.min(amt,t.ref.mhp-t.ref.hp);t.ref.hp+=v;num(t,'+'+v,'g');await wait(600);}
   async function sleepSpell(a,t){a.act=.3;fx(t,'spore');sfx('fire');await wait(400);if(Math.random()<.75){t.sleep=2;num(t,'Zzz','b');}else num(t,'Miss','b');await wait(450);}
-  async function throwFood(a,t,food){O.crops[food]--;a.act=.3;S.orb={x0:a.pos[0]-8,y0:a.pos[1]-34,x1:t.pos[0],y1:t.pos[1]-20,t:0,food};sfx('whoosh');await wait(520);S.orb=null;
+  async function throwFood(a,t,food){if(CROPS.includes(food))O.crops[food]--;else O.items[food]--;a.act=.3;S.orb={x0:a.pos[0]-8,y0:a.pos[1]-34,x1:t.pos[0],y1:t.pos[1]-20,t:0,food};sfx('whoosh');await wait(520);S.orb=null;
     const B=MONS[t.type];if(B.food!==food){fx(t,'heal');const v=Math.min(6,t.ref.mhp-t.ref.hp);t.ref.hp+=v;say(t.ref.name+' eats it… but is not impressed. (Loves '+FOODN[B.food]+')');await wait(1300);say('');return;}
-    say(t.ref.name+' devours its favorite '+FOODN[food]+'!');fx(t,'heart');sfx('heal');await wait(700);
+    say(t.ref.name+' devours its favorite '+(FOODN[food]||food)+'!');fx(t,'heart');sfx('heal');await wait(700);
     if(!O.canCatch(S.cap.length)){say('Your monster party is full! (max 6)');await wait(1200);say('');return;}
     const p=Math.min(.97,.45+.5*(1-t.ref.hp/t.ref.mhp)+(t.sleep?.15:0));
     for(let i=0;i<3;i++){t.wig=.3;sfx('seed');await wait(430);}
@@ -76,7 +81,8 @@ export const Battle=(()=>{
         {l:'← Back',fn:()=>rootMenu(u)}])});
       it.push({l:'Item',i:'item',fn:()=>{const L=[];for(const [n,v] of [['Healing Potion',50],['Honey Bread',20]])L.push({l:n,i:'item',r:'×'+(O.items[n]||0),dis:!(O.items[n]>0),fn:()=>targets(u,pals(),t=>run(u,async()=>{O.items[n]--;say(n+'!');await heal(u,t,v);say('');}))});
         L.push({l:'← Back',fn:()=>rootMenu(u)});menu('Item',L);}});
-      it.push({l:'Feed',i:'food',fn:()=>{const L=[];for(const k of ['lobak','tomat','labu'])L.push({l:'Throw '+FOODN[k],i:'food',r:'×'+(O.crops[k]||0),dis:!(O.crops[k]>0),fn:()=>targets(u,foes(),t=>run(u,()=>throwFood(u,t,k)))});
+      it.push({l:'Feed',i:'food',fn:()=>{const L=[];for(const k of CROPS)L.push({l:'Throw '+FOODN[k],i:'food',r:'×'+(O.crops[k]||0),dis:!(O.crops[k]>0),fn:()=>targets(u,foes(),t=>run(u,()=>throwFood(u,t,k)))});
+        for(const k of O.fish||[])if(O.items[k]>0)L.push({l:'Throw '+k,i:'food',r:'×'+O.items[k],fn:()=>targets(u,foes(),t=>run(u,()=>throwFood(u,t,k)))});
         L.push({l:'← Back',fn:()=>rootMenu(u)});menu('Throw its favorite food',L);}});}
     else{const sk=MONS[u.type].skill;it.push({l:sk.n,i:'skill',r:sk.mp+' MP',dis:u.ref.mp<sk.mp,fn:()=>{const go=t=>run(u,async()=>{u.ref.mp-=sk.mp;say(sk.n+'!');if(sk.type==='heal')await heal(u,t,sk.pow);else if(sk.type==='sleep')await sleepSpell(u,t);else await hit(u,t,sk.pow);say('');});
         targets(u,sk.type==='heal'?pals():foes(),go);}});}
@@ -98,7 +104,7 @@ export const Battle=(()=>{
   function draw(dt){g.drawImage(BG,0,0);const L=S.U.map((u,i)=>[u,i]).sort((a,b)=>a[0].pos[1]-b[0].pos[1]);for(const [u,i] of L){if(u.blink>0)u.blink-=dt;if(u.fade>0)u.fade+=dt;if(u.act>0)u.act-=dt;if(u.wig>0)u.wig-=dt;unitDraw(u,i);}
     if(S.cursor&&alive(S.cursor)){const u=S.cursor,b=Math.sin(S.t*8)*2,x=u.pos[0]+(u.side==='E'?30+b:(u.kind==='hero'?-22:-30)-b),y=u.pos[1]-22;g.fillStyle='#fff';g.strokeStyle='#1d1626';g.beginPath();
       if(u.side==='E'){g.moveTo(x-7,y);g.lineTo(x,y-5);g.lineTo(x,y+5);}else{g.moveTo(x+7,y);g.lineTo(x,y-5);g.lineTo(x,y+5);}g.closePath();g.fill();g.stroke();}
-    if(S.orb){const o=S.orb;o.t=Math.min(1,o.t+dt/.5);const x=o.x0+(o.x1-o.x0)*o.t,y=o.y0+(o.y1-o.y0)*o.t-Math.sin(o.t*Math.PI)*34;g.save();g.translate(x,y);g.rotate(o.t*9);g.drawImage(cropSpr(o.food,3),-8,-12);g.restore();}
+    if(S.orb){const o=S.orb;o.t=Math.min(1,o.t+dt/.5);const x=o.x0+(o.x1-o.x0)*o.t,y=o.y0+(o.y1-o.y0)*o.t-Math.sin(o.t*Math.PI)*34;g.save();g.translate(x,y);g.rotate(o.t*9);g.drawImage(CROPS.includes(o.food)?cropSpr(o.food,3):itemIcon(o.food),-8,-12);g.restore();}
     S.fx=S.fx.filter(f=>(f.t+=dt)<.55);for(const f of S.fx){const k=f.t/.55;
       if(f.type==='slash'){g.strokeStyle='#fff';g.lineWidth=2;for(let i=0;i<3;i++){const o=(i-1)*6;g.globalAlpha=1-k;g.beginPath();g.moveTo(f.x-12+k*8+o,f.y-12+k*8);g.lineTo(f.x-2+k*14+o,f.y-2+k*14);g.stroke();}}
       else if(f.type==='fire'){for(let i=0;i<8;i++){const a=i*.8+k*3,r=4+k*14;g.globalAlpha=1-k;g.fillStyle=i%2?'#ffb040':'#ff5a2a';g.fillRect(f.x+Math.cos(a)*r-2,f.y+Math.sin(a)*r*.7-2-k*8,4,4);}}

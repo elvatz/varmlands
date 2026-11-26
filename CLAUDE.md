@@ -14,6 +14,8 @@
 - Hunger: slow when idle, faster when walking/running/farming; starving = walk only. Forced sleep at 00:00.
 - Soil: harvested tile reverts to plain ground; tilled but unplanted soil reverts at day change.
 - House: Wendel the carpenter (village NW hill) builds levels Cottage → Farmhouse → Family House → Two-Storey overnight; kitchen needs Farmhouse; furniture is ordered from him and placed from the Bag at home.
+- Fishing: rod from the Item Shop (hotbar 9); fish depend on spot (river/pond/lake) and hour; mini-game cast → bite → tug of war.
+- Mine: Greywind Pass opens via Chief quest (fish + 10 Wood); 12 floors, 2 per ore zone; pickaxe tier gates ore; floors 5+ dark without a Lantern; lift + save crystal on odd floors; rocks reset daily.
 - Wood: only trees with a red ribbon can be chopped (Birch: Stone axe, Oak: Copper, Ironwood: Iron); they regrow after 2/3/4 days.
 
 ## Code map (`src/`)
@@ -25,6 +27,7 @@
 - Time: `systems/time.js` (`dayLight()`, `sleep()`); night FX: `systems/nightfx.js` (`glowPoints`, `fireflies`, `PLS`).
 - W2: `systems/tools.js` (tiers in `INV.tools`), `systems/trees.js` (`TREES` felled state, `plantMarkedTrees`), `systems/smithy.js` (`RECIPES`, Forge tab in `systems/shops.js`).
 - W3: `systems/house.js` (`HOUSE_LV`, `FURN`, place/pick-up, home + upstairs builders, exterior, Carpenter tabs), `systems/cooking.js` (`MEALS`, `COOK`, `BAKE`, buffs). Shop tabs: `registerTab` / `shopRow` in `systems/shops.js`.
+- W4/W5: `systems/fishing.js` (`FISH`, mini-game), `systems/mining.js` (`buildMine`, `ROCKS`, lift tab), `maps/mountain.js`; `goMap(id, pos)` accepts `pos` as a function of the built map.
 - `systems/save.js` `saveGame()` / `loadGame()` – add every new persistent field to both.
 
 ## Performance

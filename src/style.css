@@ -120,3 +120,11 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #stat button{padding:2px 10px;min-height:28px;font-size:14px}#hung.low{color:#ff9a8a}
 @media (max-width:640px){#bar{bottom:80px}#help{display:none}#quest{max-width:60vw}#bpa{width:44%}#bmenu{width:48%}#invL{display:none}#bar button{width:40px;height:40px}#bagb{font-size:13px}#toolN{display:none}#hud{width:150px}#zone b{font-size:28px}}
 @media (hover:hover) and (pointer:fine){#pad{opacity:.55}}
+
+/* W4 fishing panel */
+#fish{position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:7;display:none;width:min(92vw,380px);background:var(--panel);border:1px solid var(--gold);padding:10px 14px;text-align:center}
+#fish.show{display:block}#fish b{display:block;font-family:Cinzel,serif;color:var(--gold);font-size:18px;margin-bottom:6px}#fish small{display:block;opacity:.75;font-size:14px;margin-top:6px}
+#fishBar{position:relative;height:18px;background:rgba(255,255,255,.08);border:1px solid rgba(233,204,122,.35)}
+#fishZone{position:absolute;top:0;bottom:0;background:rgba(120,220,140,.35);border-left:1px solid #9ae6a8;border-right:1px solid #9ae6a8}
+#fishMark{position:absolute;top:-4px;width:4px;height:24px;margin-left:-2px;background:#ff9a8a}#fishMark.ok{background:#fff6c0}
+#fishProg{height:6px;margin-top:6px;background:rgba(255,255,255,.08)}#fishProg i{display:block;height:100%;width:0;background:var(--gold)}

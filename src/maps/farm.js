@@ -14,6 +14,7 @@ import {FB,FIELD,cropMeshes,updCrop} from '../systems/farming.js';
 import {fireflies,glowPoints} from '../systems/nightfx.js';
 import {say} from '../ui/dialog.js';
 import {hero} from '../core/hero.js';
+import {plantMarkedTrees} from '../systems/trees.js';
 
 /* ================= PETA 2: RUMAH & LADANG ================= */
 const RX0=22,RX1=27,HZ0=-20,HZ1=-14.5;
@@ -100,6 +101,8 @@ export async function buildFarm(){
   for(const p of pines.flat())if(Math.abs(p.x)<44&&p.z>-25)Mp.coll.push({cx:p.x,cz:p.z,r:.45});
   plantForest(Mp,pines,p=>Math.abs(p.x)<40&&p.z>-42&&p.z<24);
   const oaks=[{x:-18,z:-19.6,s:.95},{x:6,z:-20,s:1.05},{x:-4,z:17.8,s:.9}];oaks.forEach(o=>{Mp.coll.push({cx:o.x,cz:o.z,r:.45});Mp.trees.push([o.x,o.z]);});sprites(oakTex(6),5.6,6.35,oaks,{cast:1,sway:.18});
+  // W2: marked trees (choppable) near the house and south of the field
+  plantMarkedTrees(Mp,[['birch',-33,-19],['birch',-35.5,-15.5],['birch',-31,-22.5],['birch',-9,17.4],['birch',2,17.8],['oak',-35,-23],['oak',13,17.6],['birch',-2,-22.5],['oak',10,-22.6]],(x,z)=>free(x,z,1.3));
   const bushes=[[],[]];for(let i=0;i<70;i++){const x=-40+R()*84,z=-24+R()*44;if(!free(x,z,.6))continue;bushes[i%2].push({x,z,s:.7+R()*.5,flip:R()<.5});}
   for(let z=-24;z<20;z+=2+R()*2.4){if(Math.abs(z-BZ)<2.4)continue;if(!(z>HZ0-1&&z<HZ1+1))bushes[1].push({x:RX1+.6,z,s:.6+R()*.4});bushes[0].push({x:RX0-.6,z:z+1,s:.55+R()*.3});}
   bushes.forEach((B,k)=>sprites(bushTex(3+k),1.6,1.05,B,{sway:.04}));
@@ -110,7 +113,7 @@ export async function buildFarm(){
   for(const [x,z] of [[-36,10],[-30,13.5],[-26,9]])mkCritter(Mp,cowF,2.3,1.63,x,z,[PAD[0]+1.6,PAD[1]-1.6,PAD[2]+1.2,PAD[3]-1],{sp:.45,kind:'cow'});
   for(let i=0;i<6;i++)mkCritter(Mp,chF,.62,.62,YARD[0]+1+Math.random()*4,YARD[2]+1+Math.random()*2,[YARD[0]+.5,YARD[1]-.5,YARD[2]+.4,YARD[3]-.4],{sp:1.1,hop:1,kind:'chick'});
   // interaksi
-  Mp.inter.push({x:-20.4,z:-12.6,r:1.2,label:'Check mailbox',act:()=>say('Mailbox',['"Welcome to your new home! The 30×20 field out front is ready to be worked. — Chief Oswin"','Tip: 1 hand · 2 hoe · 3 watering can · 4–6 seeds. Space/F to use a tool.'])});
+  Mp.inter.push({x:-20.4,z:-12.6,r:1.2,label:'Check mailbox',act:()=>say('Mailbox',['"Welcome to your new home! The 30×20 field out front is ready to be worked. — Chief Oswin"','Tip: 1 hand · 2 hoe · 3 watering can · 4–6 seeds · 7 axe. Space/F to use a tool.'])});
   Mp.inter.push({x:35,z:-10.6,r:1.4,label:'Read sign',act:()=>say('Signpost',['East: Willowmere Village — Item Shop & Blacksmith.'])});
   Mp.anim=(dt,T)=>{wt.offset.y+=dt*.07;wtB.offset.x-=dt*.07;wheel.rotation.z-=dt*.6;for(const c of Mp.critters)updCritter(c,dt);};
   Mp.monF={};for(const t in MONS)Mp.monF[t]=[monSpr(t,0),monSpr(t,1)].map(c=>TX(c,null,null,{nomip:1}));

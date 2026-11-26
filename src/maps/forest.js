@@ -18,6 +18,7 @@ import {say} from '../ui/dialog.js';
 import {bagOpen} from '../ui/bag.js';
 import {monOpen} from '../ui/monsters.js';
 import {hero} from '../core/hero.js';
+import {plantMarkedTrees} from '../systems/trees.js';
 
 /* ================= PETA 3: PADANG HUTAN ASHENWOOD ================= */
 const POND={x:-6,z:-12,r:3.4};
@@ -54,6 +55,8 @@ export async function buildForest(){
   for(const p of pines.flat())if(Math.abs(p.x)<44&&p.z>-24&&p.z<18)Mp.coll.push({cx:p.x,cz:p.z,r:.45});
   plantForest(Mp,pines,p=>Math.abs(p.x)<42&&p.z>-40&&p.z<22);
   const oaks=[];for(const [x,z,s] of [[22,7,1],[-22,-12,1.05],[8,-13,.9],[-12,12,.95],[32,10,.9]]){oaks.push({x,z,s});Mp.coll.push({cx:x,cz:z,r:.45});Mp.trees.push([x,z]);}sprites(oakTex(9),5.6,6.35,oaks,{cast:1,sway:.18});
+  // W2: marked trees — Birch (Stone axe), Oak (Copper), Ironwood (Iron)
+  plantMarkedTrees(Mp,[['birch',14,4.5],['birch',26,4],['birch',-2,7.5],['birch',20,-12],['oak',-16,6],['oak',4,-11],['oak',27,-12],['oak',-26,7.5],['ironwood',-22,-15],['ironwood',-30,-12],['ironwood',-14,-16],['ironwood',34,-14]],(x,z)=>free(x,z,1.3));
   const bushes=[[],[]];for(let i=0;i<110;i++){const x=-38+R()*80,z=-22+R()*38;if(!free(x,z,.6))continue;bushes[i%2].push({x,z,s:.7+R()*.6,flip:R()<.5});}bushes.forEach((B,k)=>sprites(bushTex(3+k),1.6,1.05,B,{sway:.04}));
   const mush=[];for(let i=0;i<46;i++){const x=-36+R()*76,z=-20+R()*34;if(!free(x,z,.4))continue;mush.push({x,z,s:.7+R()*.5,flip:R()<.5});}sprites(mushSpr(),.6,.52,mush,{});
   grassScatter(Mp,-40,44,-24,18,2600,(x,z)=>pathInfo(P,x,z).d<.15||Math.hypot(x-POND.x,z-POND.z)<POND.r+.5,R);

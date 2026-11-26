@@ -22,7 +22,9 @@ import {BUILD,buildMap,goMap,showZone} from './maps/index.js';
 import {SPOT} from './maps/spots.js';
 import {HS,INV,QUEST} from './systems/player.js';
 import {loadGame,saveGame} from './systems/save.js';
-import {FB,facing,fieldIdx,useTool} from './systems/farming.js';
+import {FB,FIELD,TOOLS,facing,fieldIdx,hoeArea,refreshToolIcons,useTool} from './systems/farming.js';
+import {TREES,nearTree,treeHint,updTrees} from './systems/trees.js';
+import {canForge,forge,forgeList,recipeName} from './systems/smithy.js';
 import {night,sleep,updTime} from './systems/time.js';
 import './systems/hunger.js';
 import {PLS,updNight} from './systems/nightfx.js';
@@ -52,16 +54,17 @@ function update(dt){const T=U.time.value+=dt;
     else if(n.face&&!(n.talkT>0))n.dir=n.face;
     n.y=groundH(n.x,n.z);setFrame(n);}
   // petunjuk interaksi
-  let hint='';if(!GS.talking&&!shopOpen&&!GS.busy){const n=nearNPC();if(n)hint=n.shop?'E · '+SHOPS[n.shop].title:'E · Talk';else{const o=nearInter();if(o)hint='E · '+o.label;}}
+  let hint='';if(!GS.talking&&!shopOpen&&!GS.busy){const n=nearNPC();if(n)hint=n.shop?'E · '+SHOPS[n.shop].title:'E · Talk';else{const o=nearInter();if(o)hint='E · '+o.label;else{const t=nearTree();if(t)hint=treeHint(t);}}}
   $('hint').textContent=hint;$('hint').classList.toggle('show',!!hint);
   // kursor petak ladang
-  if(GS.M.id==='farm'&&GS.cursor){const [fx,fz]=facing(),i=fieldIdx(fx,fz);if(i>=0&&!GS.talking){GS.cursor.visible=true;GS.cursor.position.set(FB.x0+(i%FB.w)+.5,.1,FB.z0+Math.floor(i/FB.w)+.5);GS.cursor.material.opacity=.7+.3*Math.sin(T*6);}else GS.cursor.visible=false;}
+  if(GS.M.id==='farm'&&GS.cursor){const [fx,fz]=facing(),i=fieldIdx(fx,fz);if(i>=0&&!GS.talking){GS.cursor.visible=true;let x0=i%FB.w,x1=x0,z0=Math.floor(i/FB.w),z1=z0;if(TOOLS[GS.tool]==='hoe')for(const j of hoeArea(i)){const x=j%FB.w,z=Math.floor(j/FB.w);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);}
+    GS.cursor.scale.set(x1-x0+1,z1-z0+1,1);GS.cursor.position.set(FB.x0+(x0+x1)/2+.5,.1,FB.z0+(z0+z1)/2+.5);GS.cursor.material.opacity=.7+.3*Math.sin(T*6);}else GS.cursor.visible=false;}
   // kamera
   GS.zoom+=(zoomT-GS.zoom)*Math.min(1,dt*5);const dist=GS.zoom>=1?ZD[1]+(ZD[2]-ZD[1])*(GS.zoom-1):ZD[.5]+(ZD[1]-ZD[.5])*(GS.zoom-.5)/.5;
   const C=GS.M.cam,want=tmpV.set(clampN(hero.x,C[0],C[1]),hero.y+.9,clampN(hero.z,C[2],C[3])-1.2);tgt.lerp(want,1-Math.exp(-dt*5));
   const pitch=THREE.MathUtils.degToRad(25.5);camera.position.set(tgt.x,tgt.y+Math.sin(pitch)*dist,tgt.z+Math.cos(pitch)*dist);camera.lookAt(tgt);camera.updateMatrixWorld();
   GS.sun.target.position.set(tgt.x,0,tgt.z-4);GS.sun.position.set(tgt.x-16,30,tgt.z+12);
-  updTime(dt);updWorkers(dt);updNight(T);leaves.visible=!GS.M.indoor;
+  updTime(dt);updWorkers(dt);updTrees(dt);updNight(T);leaves.visible=!GS.M.indoor;
   GS.M.anim(dt,T);updSmoke(GS.M,T,dt);updParticles(dt);
   {const p=leaves.geometry.attributes.position,a=p.array;for(let i=0;i<p.count;i++){a[i*3]+=(.6+Math.sin(T+i)*.4)*dt;a[i*3+1]-=(.35+(i%5)*.06)*dt;a[i*3+2]+=Math.sin(T*.8+i*1.3)*.4*dt;
       if(a[i*3+1]<tgt.y-1||Math.abs(a[i*3]-tgt.x)>18){a[i*3]=tgt.x-16+Math.random()*28;a[i*3+1]=tgt.y+3+Math.random()*7;a[i*3+2]=tgt.z-12+Math.random()*20;}}p.needsUpdate=true;}
@@ -103,6 +106,7 @@ async function boot(){setLoad('Painting materials…',.04);await tick();baseMate
   if(s0){hero.x=s0[1][0];hero.z=s0[1][1];hero.y=GS.M.gh(hero.x,hero.z);hero.dir='down';tgt.set(hero.x,hero.y,hero.z);}
   addEventListener('hashchange',()=>{const sp=SPOT[location.hash.slice(1)];if(!sp)return;if(GS.M.id!==sp[0])goMap(sp[0],sp[1],'down');else{hero.x=sp[1][0];hero.z=sp[1][1];hero.y=GS.M.gh(hero.x,hero.z);tgt.set(hero.x,hero.y,hero.z);}});
   window.__ok=1;setLoad('Ready',1);$('loading').classList.add('done');setZoom(2);hud();setTimeout(showZone,400);setTimeout(()=>$('help').classList.add('hide'),16000);
-  window.__vil={go:(x,z)=>{hero.x=x;hero.z=z;tgt.set(x,0,z);},map:()=>GS.M.id,goMap,zoom:setZoom,state:()=>({map:GS.M.id,x:hero.x,z:hero.z,y:hero.y,fps:Math.round(fpsA),inv:INV,day:GS.day,hs:HS}),battle:t=>startBattle({kind:t||'mochi',m:{},sh:{}}),bag:toggleBag,mon:toggleMon,save:saveGame,setJob,chief:chiefTalk,mill:openMill,time:v=>{if(v!=null)GS.tmin=v;return GS.tmin;},hunger:v=>{if(v!=null)GS.hunger=v;return GS.hunger;},quest:QUEST,dir:d=>{hero.dir=d;},use:useTool,tool:i=>{GS.tool=i;hud();},sleep,talk};
+  window.__vil={go:(x,z)=>{hero.x=x;hero.z=z;tgt.set(x,0,z);},map:()=>GS.M.id,goMap,zoom:setZoom,state:()=>({map:GS.M.id,x:hero.x,z:hero.z,y:hero.y,fps:Math.round(fpsA),inv:INV,day:GS.day,hs:HS}),battle:t=>startBattle({kind:t||'mochi',m:{},sh:{}}),bag:toggleBag,mon:toggleMon,save:saveGame,setJob,chief:chiefTalk,mill:openMill,time:v=>{if(v!=null)GS.tmin=v;return GS.tmin;},hunger:v=>{if(v!=null)GS.hunger=v;return GS.hunger;},quest:QUEST,dir:d=>{hero.dir=d;},use:useTool,tool:i=>{GS.tool=i;hud();},sleep,talk,
+    trees:()=>GS.M.chop?GS.M.chop.list.map(t=>({key:t.key,kind:t.kind,x:t.x,z:t.z,down:t.key in TREES})):[],felled:()=>TREES,tilled:()=>FIELD.till.reduce((a,b)=>a+b,0),calm:()=>{for(const c of GS.M.critters)if(c.cool!=null)c.cool=9999;},forge:i=>{const r=forgeList()[i];return r&&forge(r)?(refreshToolIcons(),hud(),recipeName(r)):null;},forgeList:()=>forgeList().map(r=>recipeName(r)+(canForge(r)?'':' (missing)'))};
   bootT=GS.last=performance.now();requestAnimationFrame(frame);}
 boot().catch(e=>{console.error(e);$('ltxt').textContent='Failed to load: '+e.message;});

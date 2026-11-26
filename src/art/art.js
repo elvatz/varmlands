@@ -244,9 +244,12 @@ export function barnFacade(w,h,o){o=o||{};const W=Math.round(w*PU),H=Math.round(
 export function hayTex(){const c=cv(32,32),g=c.getContext('2d');texFill(g,0,0,32,32,['#a8823a','#c89c48','#dcb45a','#f0cc72'],9,3,(x,y)=>Math.sin(x*1.3+y*.4)*.15);return c;}
 export function haySpr(){const c=cv(32,22),g=c.getContext('2d'),R=RP(g);ell(g,16,13,15,9,'#c89c48');ell(g,14,11,10,6,'#e0b85a');for(let i=0;i<30;i++)R(2+hsh(i,1,4)*28,6+hsh(i,2,4)*14,1,2,hsh(i,3,4)<.5?'#f0d078':'#9a7430');return outline(c,'#4a3418');}
 export function mailboxSpr(){const c=cv(14,26),g=c.getContext('2d'),R=RP(g);R(6,10,2,16,'#5a3a20');R(1,3,12,8,'#3a5aa8');R(1,3,12,2,'#5a7ac8');R(2,5,10,1,'#2a4080');R(11,1,2,5,'#d83a2a');return outline(c,'#141418');}
-export function toolIcon(k){const c=cv(16,16),g=c.getContext('2d'),R=RP(g);
+/* tool heads by tier: 1 Stone, 2 Copper, 3 Iron */
+export const TIERCOL={1:['#7e7a70','#b0ab9e'],2:['#9a4e22','#e0904e'],3:['#7a8494','#cfd6e0']};
+export function toolIcon(k,tier){const c=cv(16,16),g=c.getContext('2d'),R=RP(g),tc=TIERCOL[tier||3];
   if(k==='hand'){ell(g,8,9,5,5,'#f6cfa4');R(4,3,2,6,'#f6cfa4');R(7,2,2,6,'#f6cfa4');R(10,3,2,6,'#f6cfa4');R(12,7,2,4,'#f6cfa4');R(6,9,4,1,'#d99f78');}
-  else if(k==='hoe'){for(let i=0;i<11;i++)R(3+i,13-i,2,2,'#8a5a30');R(10,2,5,3,'#a8b0bc');R(13,2,2,6,'#8890a0');}
+  else if(k==='hoe'){for(let i=0;i<11;i++)R(3+i,13-i,2,2,'#8a5a30');R(10,2,5,3,tc[1]);R(13,2,2,6,tc[0]);}
+  else if(k==='axe'){for(let i=0;i<10;i++)R(3+i,13-i,2,2,'#8a5a30');R(8,2,4,3,tc[0]);R(11,0,4,8,tc[0]);R(12,1,2,6,tc[1]);R(14,0,1,8,tc[1]);}
   else if(k==='can'){R(3,6,8,7,'#4a8ac8');R(3,6,8,2,'#7ab0e8');R(11,7,4,2,'#3a6aa8');R(14,5,2,2,'#3a6aa8');R(5,3,4,3,'#2a5a98');R(6,4,2,1,'#0f1f3a');}
   else{R(3,4,10,10,k==='lobak'?'#e8dcc0':k==='labu'?'#f0d8a8':'#e8c0a0');R(3,4,10,2,'#c8b490');R(6,2,4,2,'#a08460');ell(g,8,10,3,3,k==='lobak'?'#f4f0ea':k==='labu'?'#e8862a':'#d83a2a');if(k==='lobak'){R(7,6,1,2,'#4a8a30');R(9,6,1,2,'#4a8a30');}else R(7,7,2,1,'#3f7a2c');}
   return outline(c,'#1a1410');}
@@ -301,6 +304,7 @@ export function battleBG(){const W=320,H=180,c=cv(W,H),g=c.getContext('2d'),R=RP
   for(let y=58;y<64;y++)for(let x=0;x<W;x++)if(bay(x,y)<(64-y)/8){g.fillStyle='rgba(20,40,20,.45)';g.fillRect(x,y,1,1);}
   return c;}
 export function itemIcon(n){const k={'Turnip':['crop','lobak'],'Tomato':['crop','tomat'],'Turnip Seeds':['tool','lobak'],'Tomato Seeds':['tool','tomat'],'Pumpkin':['crop','labu'],'Pumpkin Seeds':['tool','labu'],'Hoe':['tool','hoe'],'Watering Can':['tool','can']}[n];
+  const tt=/^(Stone|Copper|Iron) (Axe|Hoe)$/.exec(n);if(tt)return toolIcon(tt[2].toLowerCase(),['','Stone','Copper','Iron'].indexOf(tt[1]));
   if(k&&k[0]==='tool')return toolIcon(k[1]);const c=cv(16,16),g=c.getContext('2d'),R=RP(g);
   if(k){const s=cropSpr(k[1],3);g.drawImage(s,0,-2);return c;}
   if(n==='Healing Potion'){ell(g,8,10,5,5,'#d8453a');ell(g,7,9,2,2,'#ff9a8a');R(6,2,4,4,'#e8e0d0');R(5,1,6,2,'#8a5a30');}
@@ -313,6 +317,7 @@ export function itemIcon(n){const k={'Turnip':['crop','lobak'],'Tomato':['crop',
   else if(n==='Wheat Sack'){ell(g,8,10,6,5,'#c8a86a');ell(g,7,9,4,3,'#dcc08a');R(6,2,4,4,'#b8985a');R(5,5,6,1,'#7a5a30');R(6,9,1,3,'#e8c25a');R(8,8,1,4,'#e8c25a');R(10,9,1,3,'#e8c25a');}
   else if(n==='Flour'){R(3,4,10,10,'#f4f0e6');R(3,4,10,2,'#d8d2c2');R(5,2,6,2,'#c8c0ae');R(5,8,6,3,'#8ab0d8');R(6,9,4,1,'#fff');}
   else if(n==='Woodcutter’s Axe'){for(let i=0;i<10;i++)R(4+i,12-i,2,2,'#8a5a30');R(9,2,5,5,'#a8b0bc');R(9,2,2,5,'#d8e0ea');}
+  else if(n==='Wood'){R(2,4,11,4,'#7a4a24');R(2,4,11,1,'#a8743c');ell(g,13,6,2,2,'#d8b078');R(13,6,1,1,'#a87a48');R(4,9,11,4,'#8a5a30');R(4,9,11,1,'#b8844a');ell(g,14,11,2,2,'#e0bc84');R(14,11,1,1,'#a87a48');}
   else{ell(g,8,9,5,5,'#c8a86a');}
   return outline(c,'#1a1410');}
 export function crystalTex(){const c=cv(16,16),g=c.getContext('2d');texFill(g,0,0,16,16,['#3a8ac8','#5ab8e8','#9ae0ff','#e0f8ff'],4,4);return c;}
@@ -332,3 +337,21 @@ export function rugTex(col){const c=cv(48,32),g=c.getContext('2d'),R=RP(g),D=sh(
   for(let x=8;x<40;x+=8){R(x,14,4,4,'#e8c25a');R(x+1,15,2,2,Lc);}for(let x=6;x<42;x+=4){R(x,7,2,1,Lc);R(x,24,2,1,Lc);}for(let x=0;x<48;x+=3){R(x,0,1,2,'#e8dcc0');R(x,30,1,2,'#e8dcc0');}return c;}
 export function fireTex(f){const c=cv(16,16),g=c.getContext('2d'),R=RP(g);for(let x=1;x<15;x++){const h=4+Math.abs(Math.sin(x*1.3+f*2.1))*9*(1-Math.abs(x-8)/9);R(x,16-h,1,h,'#e8501a');R(x,16-h*.7,1,h*.7,'#ffa030');if(h>5)R(x,16-h*.4,1,h*.4,'#ffe890');}return c;}
 export function eggSpr(){const c=cv(16,10),g=c.getContext('2d');ell(g,8,7,7,3,'#c8a050');ell(g,5,5,2,2.6,'#fff8ea');ell(g,10,5,2,2.6,'#f4e8d4');return outline(c,'#3a2a14');}
+
+/* ---- W2: marked (choppable) trees and their stumps. The red ribbon round the trunk is the mark. ---- */
+const MTP={birch:{L:['#24401c','#365c22','#4e7e2c','#6a9e36','#8cbe4a','#b4da6a'],T:['#f2eee2','#cfcabc','#8e897c'],w:6,cy:30,rx:24,ry:30,n:12},
+  oak:{L:['#1a3016','#2a4a1e','#3c6424','#52802c','#6e9e36','#96c050'],T:['#8a6a44','#5e4428','#3a2a18'],w:9,cy:34,rx:32,ry:26,n:14},
+  ironwood:{L:['#0c1a1e','#14303a','#1e4448','#2a5a56','#3a7466','#56907c'],T:['#7a7e88','#52565f','#30323a'],w:10,cy:32,rx:30,ry:30,n:14}};
+export function markedTreeTex(kind){const P=MTP[kind],W=80,H=110,c=cv(W,H),g=c.getContext('2d'),R=RP(g),seed=kind.length*7+3;
+  for(let y=50;y<H;y++){const w=P.w+Math.max(0,y-(H-10))*1.1;for(let x=-w/2;x<w/2;x++){const t=(x+w/2)/w;R(Math.round(W/2+x),y,1,1,t<.3?P.T[0]:t<.75?P.T[1]:P.T[2]);}}
+  if(kind==='birch')for(let i=0;i<14;i++){const y=54+hsh(i,4,seed)*48|0,x=W/2-P.w/2+(hsh(i,5,seed)*(P.w-2)|0);R(x,y,2+(hsh(i,6,seed)*2|0),1,'#2a2622');}
+  const B=[];for(let i=0;i<P.n;i++){const a=hsh(i,1,seed)*6.283,d=hsh(i,2,seed);B.push([W/2+Math.cos(a)*d*P.rx*.7,P.cy+Math.sin(a)*d*P.ry*.6,10+hsh(i,3,seed)*10]);}B.push([W/2,P.cy,Math.min(P.rx,P.ry)*.8]);
+  const k=P.rx/P.ry;
+  for(let y=0;y<H-36;y++)for(let x=0;x<W;x++){let best=-1;for(const b of B){const q=1-Math.hypot((x-b[0])/b[2],(y-b[1])/b[2]*k);if(q>best)best=q;}
+    if(best<0||(best<.12&&hsh(x,y,seed)<(.12-best)*7))continue;const l=.55-(x-W/2)/W*.6-(y-P.cy)/70+(fbm(x*.25,y*.25,seed)-.5)*.9+best*.2;R(x,y,1,1,P.L[Math.max(0,Math.min(5,Math.floor(l*6+bay(x,y)-.5)))]);}
+  const ry=H-26,tw=P.w+2,tx=Math.round(W/2-tw/2);R(tx,ry,tw,3,'#c8302a');R(tx,ry,tw,1,'#f06a4a');R(tx+tw-2,ry+3,2,5,'#c8302a');R(tx+tw,ry+4,1,4,'#9a2020');
+  return c;}
+export function stumpSpr(kind){const P=MTP[kind],c=cv(24,16),g=c.getContext('2d'),R=RP(g);
+  R(5,5,14,10,P.T[1]);R(5,5,4,10,P.T[0]);R(15,5,4,10,P.T[2]);R(3,13,18,3,P.T[2]);
+  ell(g,12,5,7,2.5,'#d8b47a');ell(g,12,5,4,1.4,'#b88a54');ell(g,12,5,1.5,.8,'#d8b47a');R(5,10,14,2,'#c8302a');R(5,10,14,1,'#f06a4a');
+  return outline(c,'#1a1410');}

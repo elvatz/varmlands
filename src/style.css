@@ -54,7 +54,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #shopT{font-family:Cinzel,serif;color:var(--gold);font-size:22px}#shopG{font-size:19px;font-weight:600}
 #shop .tabs{display:flex;gap:6px;margin-bottom:8px}#shop .tabs button{padding:6px 16px}
 #shopL{list-style:none;margin:0;padding:0}#shopL li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px 4px;border-bottom:1px solid rgba(233,204,122,.18)}
-#shopL b{font-size:18px;display:block}#shopL small{opacity:.75;font-size:14px}#shopL .pr{font-weight:600;color:var(--gold);white-space:nowrap}#shopL button{padding:6px 14px}
+#shopL b{font-size:18px;display:block}#shopL small{opacity:.75;font-size:14px}#shopL .pr{font-weight:600;color:var(--gold);white-space:nowrap}#shopL button{padding:6px 14px}#shopL button:disabled{opacity:.4;cursor:default}
+#shopL .need{display:flex;gap:10px;margin-top:2px}#shopL .ok{color:#9ae6a8}#shopL .no{color:#ff9a8a}
 #shop footer{margin-top:10px;font-size:14px;opacity:.7}
 #bagb{padding:2px 10px;min-height:28px;font-size:14px}
 #bag{position:fixed;inset:0;z-index:12;display:none;place-items:center;background:rgba(5,6,10,.45)}#bag.show{display:grid}

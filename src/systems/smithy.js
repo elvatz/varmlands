@@ -1,0 +1,20 @@
+/* Blacksmith "Forge" tab: craft and upgrade tools and wooden gear from bag contents + gold.
+   Only the next tier of each tool is listed; gear you already own is hidden. */
+import {INV} from './player.js';
+import {toolName,HOE,AXE} from './tools.js';
+
+export const RECIPES=[
+  {tool:'axe',tier:2,need:{Wood:10},gold:250},
+  {tool:'axe',tier:3,need:{Wood:24},gold:600},
+  {tool:'hoe',tier:2,need:{Wood:8},gold:200},
+  {tool:'hoe',tier:3,need:{Wood:20},gold:500},
+  {item:'Wooden Shield',desc:'DEF +6',need:{Wood:6},gold:40},
+  {item:'Hunter’s Bow',desc:'ATK +9, ranged',need:{Wood:10},gold:120},
+];
+export const recipeName=r=>r.tool?toolName(r.tool,r.tier):r.item;
+export const recipeDesc=r=>r.tool?'Upgrade from '+toolName(r.tool,r.tier-1)+'. '+(r.tool==='hoe'?HOE:AXE)[r.tier].desc+'.':r.desc;
+export const canForge=r=>INV.gold>=r.gold&&Object.entries(r.need).every(([n,q])=>(INV.items[n]||0)>=q);
+/* what the forge offers right now, craftable first */
+export function forgeList(){return RECIPES.filter(r=>r.tool?INV.tools[r.tool]===r.tier-1:!INV.items[r.item]).sort((a,b)=>canForge(b)-canForge(a));}
+export function forge(r){if(!canForge(r))return false;INV.gold-=r.gold;for(const [n,q] of Object.entries(r.need))INV.items[n]-=q;
+  if(r.tool)INV.tools[r.tool]=r.tier;else INV.items[r.item]=(INV.items[r.item]||0)+1;return true;}

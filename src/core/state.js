@@ -3,8 +3,12 @@
 export const GS={
   // core/renderer
   DPR:undefined,ROOT:undefined,
+  // maps/common
+  M:null,BARREL_M:undefined,CRATE_M:undefined,
   // main
-  tool:1,
+  fieldCanvas:undefined,fieldTex:undefined,cursor:undefined,tool:1,
+  // maps/index
+  busy:false,
   // core/input
   zoom:2,
 };

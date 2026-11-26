@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 /* Clock, day/night lighting and sleeping. */
 import {GS} from '../core/state.js';
 import {AudioSys} from './audio.js';
@@ -31,7 +32,9 @@ const LKEY=[[6,[1,.8,.6],1.9,.8,[1,.9,.8]],[9,[1,.886,.72],2.6,.95,[1,1,1]],[15.
 function dayLight(){const h=GS.tmin/60;let i=0;while(i<LKEY.length-2&&h>LKEY[i+1][0])i++;const A=LKEY[i],B=LKEY[i+1],k=clampN((h-A[0])/(B[0]-A[0]),0,1),L=(a,b)=>a+(b-a)*k;
   GS.sun.color.setRGB(L(A[1][0],B[1][0]),L(A[1][1],B[1][1]),L(A[1][2],B[1][2]));GS.sun.intensity=L(A[2],B[2]);GS.hemi.intensity=L(A[3],B[3]);
   const t=[0,1,2].map(j=>L(A[4][j],B[4][j]));BGU.uDay.value.set(t[0],t[1],t[2]);scene.fog.color.setRGB(FOGC.r*t[0],FOGC.g*t[1],FOGC.b*t[2]);night=clampN((h-17.6)/2,0,1);BGU.uNight.value=night;
+  if(GS.M.moon){GS.sun.intensity*=.5;GS.hemi.intensity*=.7;GS.sun.color.lerp(MOONC,.45);BGU.uDay.value.multiply(MOONV);BGU.uNight.value=Math.max(BGU.uNight.value,.45);scene.fog.color.multiplyScalar(.6);}
   if(GS.M.indoor){GS.sun.color.setRGB(1,.86,.68);GS.sun.intensity=1.5;GS.hemi.intensity=1.05;if(GS.M.mine){const lit=!GS.M.dark,lamp=!!INV.items.Lantern;GS.sun.intensity=lit?.7:.04;GS.hemi.intensity=lit?.62:lamp?.3:.12;}BGU.uDay.value.set(0,0,0);BGU.uNight.value=0;scene.fog.color.setRGB(.03,.025,.04);}}
+const MOONC=new THREE.Color(.55,.65,1),MOONV=new THREE.Vector3(.62,.7,.95);
 let lastMin=-1,lastBuff='';
 export function clockText(){const h=Math.floor(GS.tmin/60)%24,m=Math.floor(GS.tmin%60/10)*10,ph=GS.tmin<660?'Morning':GS.tmin<900?'Noon':GS.tmin<1110?'Evening':'Night';return'Day '+GS.day+' · '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+' '+ph;}
 export function updTime(dt){GS.tmin+=dt*60/42;GS.hunger=Math.max(0,GS.hunger-dt*100/((hero.moving?(hero.run?9:15):40)*42)*(buffActive()?.slow?.5:1));const bl=buffLabel();if(bl!==lastBuff){lastBuff=bl;hud();}const mm=Math.floor(GS.tmin/10);if(mm!==lastMin){lastMin=mm;$('day').textContent=clockText();const hg=$('hung');hg.textContent=GS.hunger<=0?'Hungry!':'Fullness '+Math.round(GS.hunger)+'%';hg.classList.toggle('low',GS.hunger<20);$('questT').textContent=questText();}

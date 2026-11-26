@@ -128,3 +128,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #fishZone{position:absolute;top:0;bottom:0;background:rgba(120,220,140,.35);border-left:1px solid #9ae6a8;border-right:1px solid #9ae6a8}
 #fishMark{position:absolute;top:-4px;width:4px;height:24px;margin-left:-2px;background:#ff9a8a}#fishMark.ok{background:#fff6c0}
 #fishProg{height:6px;margin-top:6px;background:rgba(255,255,255,.08)}#fishProg i{display:block;height:100%;width:0;background:var(--gold)}
+/* W6: rarity colours in battle tags, effectiveness popups */
+#bwin .tag.r1 b{color:#9ad8ff}#bwin .tag.r2 b{color:#d8a8ff}#bwin .tag.r3 b{color:#ffd860}
+#bnums .n.w{font-size:1.1em;color:#ffd860}
+
+/* W6: monster window tabs, cards and bestiary */
+#mon .tabs{display:flex;gap:6px;margin-bottom:8px}#mon .tabs button{padding:5px 16px}
+#mon .tg{font-size:14px;opacity:.9}#mon .tg.r1{color:#9ad8ff}#mon .tg.r2{color:#d8a8ff}#mon .tg.r3{color:#ffd860}#mon .aff{color:#ff9ab4;font-size:15px}
+#mon .dexh{opacity:.85;margin:0 0 8px}#mon .dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+#mon .dc{display:flex;gap:8px;align-items:center;padding:6px;border:1px solid rgba(233,204,122,.25);background:rgba(255,255,255,.03)}
+#mon .dc img{width:48px;height:48px;image-rendering:pixelated;flex:none}#mon .dc b{display:block;font-size:16px}#mon .dc small{display:block;font-size:13px;opacity:.78;line-height:1.25}
+#mon .dc.r1 b{color:#9ad8ff}#mon .dc.r2 b{color:#d8a8ff}#mon .dc.r3 b{color:#ffd860}#mon .dc.unk b{color:#8a8aa0}

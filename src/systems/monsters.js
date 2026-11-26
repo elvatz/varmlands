@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {GS} from '../core/state.js';
 import {AudioSys} from './audio.js';
-import {Battle,mkMon} from './battle.js';
+import {Battle,FOODN,MONS,baseOf,mkBoss,mkMon} from './battle.js';
 import {$} from '../core/dom.js';
 import {camera} from '../core/renderer.js';
 import {SHADOW_TEX} from '../core/geom.js';
@@ -21,7 +21,8 @@ import {FISH,stopFishing} from './fishing.js';
 /* ================= JENDELA MONSTER & TUGAS LADANG ================= */
 export const JOBS={mochi:{id:'water',name:'Watering',desc:'Waters dry tiles that have seeds or crops'},jamoo:{id:'harvest',name:'Harvesting',desc:'Picks ripe crops into your bag'}};
 export const WORK=new Map();
-export function setJob(m,on){m.job=on&&JOBS[m.type]?JOBS[m.type].id:null;const w=WORK.get(m);if(!on&&w){if(w.m&&w.m.parent){w.m.parent.remove(w.m);w.sh.parent.remove(w.sh);}WORK.delete(m);}}
+export const jobOf=m=>JOBS[baseOf(m.type)];
+export function setJob(m,on){m.job=on&&jobOf(m)?jobOf(m).id:null;const w=WORK.get(m);if(!on&&w){if(w.m&&w.m.parent){w.m.parent.remove(w.m);w.sh.parent.remove(w.sh);}WORK.delete(m);}}
 function jobTile(m,w){const id=m.job,taken=new Set();for(const [o,x] of WORK)if(o!==m&&x.tile>=0)taken.add(x.tile);let best=-1,bd=1e9,pri=0;
   const anyT=FIELD.till.some(v=>v);if(id==='till'&&(w.count||0)>=14+m.lv*4)return -1;
   for(let i=0;i<600;i++){if(taken.has(i))continue;let ok=0;const tx=i%FB.w,tz=Math.floor(i/FB.w);
@@ -41,7 +42,7 @@ export function updWorkers(dt){const farm=MAPS.farm,vis=GS.M&&GS.M.id==='farm';
       if(m.job==='water'&&FIELD.till[i]&&!FIELD.wet[i]&&FIELD.crop[i]){FIELD.wet[i]=1;did=true;if(vis){AudioSys.sfx('water');burst('drop',cx,.6,cz,8);}}
       else if(m.job==='harvest'&&FIELD.crop[i]&&FIELD.stage[i]>=3){INV.crop[FIELD.crop[i]]++;FIELD.crop[i]='';FIELD.stage[i]=0;FIELD.till[i]=0;FIELD.wet[i]=0;did=true;if(vis){AudioSys.sfx('harvest');burst('leaf',cx,.6,cz,8);}}
       else if(m.job==='till'&&!FIELD.till[i]){FIELD.till[i]=1;did=true;if(vis){AudioSys.sfx('hoe');burst('dust',cx,.1,cz,8);}}
-      if(did){if(GS.fieldCanvas)repaintTile(i);updCrop(i);w.count++;m.done=(m.done||0)+1;if(gainExp(m,2,false))toast(m.name+' reached Lv'+m.lv+' through hard work!');if(monOpen)renderMon();}
+      if(did){if(GS.fieldCanvas)repaintTile(i);updCrop(i);w.count++;m.done=(m.done||0)+1;if(m.done%5===0)addAff(m,1);if(gainExp(m,2,false))toast(m.name+' reached Lv'+m.lv+' through hard work!');if(monOpen)renderMon();}
       w.tile=-1;w.st='idle';w.t=.5;}
     if(w.m&&vis){const f=w.st==='work'?Math.floor(w.a*6)%2:w.st==='go'?Math.floor(w.a*4)%2:Math.floor(w.a*1.5)%2,tx=w.tex[f];if(w.mat.map!==tx){w.mat.map=tx;w.m.customDepthMaterial.map=tx;}
       const hop=w.st==='go'?Math.abs(Math.sin(w.a*9))*.12:w.st==='work'?Math.abs(Math.sin(w.a*7))*.2:0;w.m.position.set(w.x,hop,w.z);w.m.quaternion.copy(camera.quaternion);w.m.scale.x=w.face;w.sh.position.set(w.x,.08,w.z);}}}
@@ -49,14 +50,40 @@ export function updWorkers(dt){const farm=MAPS.farm,vis=GS.M&&GS.M.id==='farm';
 /* ================= PERTEMUAN MONSTER ================= */
 export async function startBattle(c){if(GS.busy||Battle.active)return;GS.busy=true;hero.moving=false;const f=$('fade');f.querySelector('span').textContent='!';f.classList.add('on');AudioSys.sfx('encounter');await new Promise(r=>setTimeout(r,420));
   stopFishing();const T=GS.M.monPool||['mochi','jamoo','tanduk'],types=[c.kind];if(Math.random()<.5)types.push(T[Math.random()*T.length|0]);if((HS.lv>=3||GS.M.mine)&&Math.random()<.45)types.push(T[Math.random()*T.length|0]);
-  const enemies=types.map(t=>mkMon(t,GS.M.monLv?Math.max(1,GS.M.monLv-1+(Math.random()*3|0)):Math.max(1,Math.min(9,HS.lv-1+(Math.random()*2|0)))));const partner=INV.partner>=0?INV.mon[INV.partner]:null;
+  if(c.boss)types.length=1;
+  const enemies=c.boss?[mkBoss(c.kind)]:types.map(t=>mkMon(t,GS.M.monLv?Math.max(1,GS.M.monLv-1+(Math.random()*3|0)):Math.max(1,Math.min(9,HS.lv-1+(Math.random()*2|0)))));const partner=INV.partner>=0?INV.mon[INV.partner]:null;
+  for(const m of enemies)dexMark(m.type,'seen');
   AudioSys.mode('battle');const pr=Battle.start({hero:HS,partner,enemies,items:INV.items,crops:INV.crop,fish:Object.keys(FISH),bg:GS.M.mine?'cave':'forest',bonus:bonus(),canCatch:n=>INV.mon.length+n<6});f.classList.remove('on');
   const r=await pr;AudioSys.mode('field');const msg=[];
-  if(r.win){INV.gold+=r.gold;if(gainExp(HS,r.exp,true))msg.push('Hero reached Lv'+HS.lv+'!');if(partner&&partner.hp>0&&gainExp(partner,r.exp,false))msg.push(partner.name+' reached Lv'+partner.lv+'!');}
-  for(const m of r.captured){INV.mon.push(m);if(INV.partner<0){INV.partner=INV.mon.length-1;msg.push(m.name+' is now your partner!');}else msg.push(m.name+' joined your monster friends.');}
+  if(r.win){INV.gold+=r.gold;if(gainExp(HS,r.exp,true))msg.push('Hero reached Lv'+HS.lv+'!');if(partner&&partner.hp>0&&gainExp(partner,r.exp,false))msg.push(partner.name+' reached Lv'+partner.lv+'!');if(partner)addAff(partner,3);}
+  if(c.boss&&r.win)msg.push(bossDefeated(c));
+  for(const m of r.captured){m.aff=m.aff||10;dexMark(m.type,'tamed');INV.mon.push(m);if(INV.partner<0){INV.partner=INV.mon.length-1;msg.push(m.name+' is now your partner!');}else msg.push(m.name+' joined your monster friends.');}
   if(HS.hp<=0)HS.hp=1;if(partner&&partner.hp<=0)partner.hp=1;
   if(r.captured.length&&monOpen)renderMon();
-  if(r.fled){c.cool=5;}else if(!r.lose){c.dead=true;c.resp=45;c.m.visible=false;c.sh.visible=false;}
+  if(r.fled){c.cool=5;}else if(!r.lose){c.dead=true;c.resp=45;c.deadDay=GS.day;c.m.visible=false;c.sh.visible=false;}
   keys.KeyW=keys.KeyA=keys.KeyS=keys.KeyD=keys.ArrowUp=keys.ArrowDown=keys.ArrowLeft=keys.ArrowRight=false;GS.busy=false;GS.last=performance.now();hud();
   if(r.lose){HS.hp=HS.mhp;HS.mp=HS.mmp;for(const m of INV.mon){m.hp=m.mhp;m.mp=m.mmp;}await goMap('in:home',homeWake(),'down');toast('You were carried home to rest…');}
   else if(msg.length)toast(msg.join(' '));}
+
+/* ================= W6: bestiary, affinity, evolution, bosses ================= */
+export function dexMark(t,k){const d=INV.dex[t]||(INV.dex[t]={});d[k]=1;if(k==='tamed')d.seen=1;}
+export function addAff(m,v){m.aff=Math.min(100,(m.aff||0)+v);}
+export const EVO_LV=10,EVO_AFF=60;
+export const canEvolve=m=>!!MONS[m.type].evo&&m.lv>=EVO_LV&&(m.aff||0)>=EVO_AFF;
+export function evolve(m){const A=MONS[m.type],nt=A.evo,B=MONS[nt];if(!canEvolve(m))return false;
+  const wasJob=m.job;if(wasJob)setJob(m,false);const old=m.name;
+  m.type=nt;if(m.name===A.name)m.name=B.name;m.mhp=Math.round(m.mhp*1.35);m.hp=m.mhp;m.atk=Math.round(m.atk*1.35);m.def=Math.round(m.def*1.35);m.spd=B.spd;m.mmp+=3;m.mp=m.mmp;
+  if(wasJob)setJob(m,true);dexMark(nt,'tamed');AudioSys.sfx('catch');toast(old+' evolved into '+B.name+'!');hud();return true;}
+/* give a monster friend its favourite food: +8 affinity once a day, heals 30% */
+export const foodCount=f=>FOODN[f]&&['lobak','tomat','labu'].includes(f)?INV.crop[f]||0:INV.items[f]||0;
+export function feedFriend(m){const f=MONS[m.type].food;if(m.fedDay===GS.day){toast(m.name+' is full for today.');AudioSys.sfx('deny');return false;}
+  if(!foodCount(f)){toast('You have no '+FOODN[f]+'.');AudioSys.sfx('deny');return false;}
+  if(['lobak','tomat','labu'].includes(f))INV.crop[f]--;else INV.items[f]--;m.fedDay=GS.day;addAff(m,8);m.hp=Math.min(m.mhp,m.hp+Math.round(m.mhp*.3));
+  AudioSys.sfx('heal');toast(m.name+' happily eats the '+FOODN[f]+'! Affinity +8');hud();return true;}
+/* bosses: unique drop + unlock (called after a won boss battle) */
+export const BOSS_UNLOCK={thornback:'The path west to Moonlit Hollow is open!',rockjaw:'The way down to floor 7 is open!',wyrm:'A crystal spring wells up where the Wyrm lay…'};
+export const bossHooks={};   // filled by maps: {wyrm:Mp=>…}
+function bossDefeated(c){const k=c.kind,B=MONS[k];INV.bosses[k]=true;INV.items[B.drop]=(INV.items[B.drop]||0)+1;
+  if(c.coll){const i=GS.M.coll.indexOf(c.coll);if(i>=0)GS.M.coll.splice(i,1);}if(bossHooks[k])bossHooks[k](GS.M);
+  return B.name+' is defeated! Got: '+B.drop+'. '+BOSS_UNLOCK[k];}
+export function startBoss(c){if(INV.bosses[c.kind])return;startBattle(c);}

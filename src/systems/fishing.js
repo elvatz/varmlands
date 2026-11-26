@@ -26,14 +26,17 @@ export const FISH={
   'Lily Koi':{spots:['pond'],h:[[6,10]],rar:2,price:260},
   'Ice Char':{spots:['lake'],h:ANY,rar:1,price:90},
   'Crystal Pike':{spots:['lake'],h:[[4,8],[20,24]],rar:2,price:320},
+  // W6: the crystal spring at the bottom of the Old Mine (after the Prism Wyrm)
+  'Glowfin':{spots:['spring'],h:ANY,rar:1,price:150},
+  'Prism Koi':{spots:['spring'],h:ANY,rar:3,price:900},
 };
-export const RAR={0:{name:'Common',w:60,bite:.9,zone:.34,pull:.55,need:2.2},1:{name:'Uncommon',w:28,bite:.6,zone:.27,pull:.85,need:2.8},2:{name:'Rare',w:9,bite:.42,zone:.21,pull:1.15,need:3.4}};
-const SPOTN={river:'rivers',pond:'the forest pond',lake:'the mountain lake'};
+export const RAR={0:{name:'Common',w:60,bite:.9,zone:.34,pull:.55,need:2.2},1:{name:'Uncommon',w:28,bite:.6,zone:.27,pull:.85,need:2.8},2:{name:'Rare',w:9,bite:.42,zone:.21,pull:1.15,need:3.4},3:{name:'Legendary',w:5,bite:.36,zone:.17,pull:1.35,need:4}};
+const SPOTN={river:'rivers',pond:'the forest pond',lake:'the mountain lake',spring:'the crystal spring (Old Mine, floor 12)'};
 const hourTxt=h=>h===ANY?'any time':h.map(([a,b])=>String(a).padStart(2,'0')+':00–'+String(b%24).padStart(2,'0')+':00').join(', ');
 export const fishHint=n=>{const F=FISH[n];return RAR[F.rar].name+' · '+F.spots.map(s=>SPOTN[s]).join(', ')+' · '+hourTxt(F.h);};
 export const isFish=n=>n in FISH;
 const inHours=(F,hr)=>F.h.some(([a,b])=>hr>=a&&hr<b);
-function pickFish(spot){const hr=(GS.tmin/60)%24,C=Object.entries(FISH).filter(([,F])=>F.spots.includes(spot)&&inHours(F,hr));
+function pickFish(spot){if(spot==='spring')return Math.random()<.12?'Prism Koi':'Glowfin';const hr=(GS.tmin/60)%24,C=Object.entries(FISH).filter(([,F])=>F.spots.includes(spot)&&inHours(F,hr));
   let t=Math.random()*C.reduce((a,[,F])=>a+RAR[F.rar].w,0);for(const [n,F] of C){t-=RAR[F.rar].w;if(t<=0)return n;}return 'Minnow';}
 
 /* water the hero is facing (cast point) or null */

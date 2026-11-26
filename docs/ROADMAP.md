@@ -34,9 +34,9 @@ Core loop: farm → food → energy → mine/expedition → materials → tools 
 - [x] Pickaxe tier gates ore; lantern for dark floors; cave monsters; lift/save every few floors.
 
 ## W6 – Monsters: rarity, bosses, evolution
-- Common / Rare / Epic / Legendary (time, weather or floor specific; harder to tame).
-- Area bosses cannot be tamed; drop unique materials and unlock the next area.
-- Evolution, elements/weakness, affinity, bestiary.
+- [x] Common / Rare / Epic / Legendary (time or floor specific; harder to tame). Weather-specific spawns come with weather in W8.
+- [x] Area bosses cannot be tamed; drop unique materials and unlock the next area (Thornback → Moonlit Hollow, Rockjaw → mine floors 7–12, Prism Wyrm → crystal spring).
+- [x] Evolution, elements/weakness, affinity, bestiary.
 
 ## W7 – Monster expeditions
 - Send 1–3 monsters for 1–3 days; they return with materials, EXP, sometimes eggs.

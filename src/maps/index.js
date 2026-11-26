@@ -11,10 +11,11 @@ import {saveGame} from '../systems/save.js';
 import {hud} from '../ui/hud.js';
 import {hero,tgt} from '../core/hero.js';
 import {buildMountain} from './mountain.js';
+import {buildHollow} from './hollow.js';
 import {buildMine} from '../systems/mining.js';
 import {stopFishing} from '../systems/fishing.js';
 
-export const BUILD={village:buildVillage,farm:buildFarm,forest:buildForest,mountain:buildMountain};
+export const BUILD={village:buildVillage,farm:buildFarm,forest:buildForest,mountain:buildMountain,hollow:buildHollow};
 export const buildMap=id=>BUILD[id]?BUILD[id]():id.startsWith('mine:')?buildMine(+id.slice(5)):buildInterior(id.slice(3));
 export async function goMap(id,pos,dir){if(GS.busy)return;GS.busy=true;const f=$('fade');f.querySelector('span').textContent='';f.classList.add('on');AudioSys.sfx('whoosh');await new Promise(r=>setTimeout(r,450));
   stopFishing();if(GS.M)GS.M.group.visible=false;

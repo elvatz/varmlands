@@ -19,6 +19,7 @@ import {bagOpen} from '../ui/bag.js';
 import {monOpen} from '../ui/monsters.js';
 import {hero} from '../core/hero.js';
 import {plantMarkedTrees} from '../systems/trees.js';
+import {spawnBoss,spawnWild,wildMonsters} from '../systems/wild.js';
 
 /* ================= PETA 3: PADANG HUTAN ASHENWOOD ================= */
 const POND={x:-6,z:-12,r:3.4};
@@ -26,7 +27,7 @@ export async function buildForest(){
   const Mp=newMap('forest',{fishSpot:'pond',waterY:.05,bounds:[-38,41.5,-22,16],cam:[-26,28,-18,10],edgeZ:-50,zone:['Ashenwood Woodlands','Ashenwood Glade']});
   Mp.gh=(x,z)=>Math.hypot(x-POND.x,z-POND.z)<POND.r-.2?-9:0;Mp.waterD=(x,z)=>Math.max(0,Math.hypot(x-POND.x,z-POND.z)-POND.r)*1.6;
   GS.M=Mp;GS.ROOT=Mp.group;scene.add(Mp.group);
-  const P={paths:[{p:[[52,0],[30,.5],[18,-3],[6,-2],[-6,2],[-18,0],[-30,-2]],w:1.1},{p:[[6,-2],[0,-7],[-2.6,-9.6]],w:.7},{p:[[-6,2],[-10,8],[-16,11]],w:.6}],plazas:[{x:-31,z:-2,r:3.2,cob:2.3}],tint:()=>-.55,
+  const P={paths:[{p:[[52,0],[30,.5],[18,-3],[6,-2],[-6,2],[-18,0],[-30,-2],[-42,-1.4]],w:1.1},{p:[[6,-2],[0,-7],[-2.6,-9.6]],w:.7},{p:[[-6,2],[-10,8],[-16,11]],w:.6}],plazas:[{x:-31,z:-2,r:3.2,cob:2.3}],tint:()=>-.55,
     shade:(x,z)=>{const d=Math.hypot(x-POND.x,z-POND.z)-POND.r;return d<.8&&d>-1?.7+.3*Math.max(0,d)/.8:1;}};
   setLoad('Painting the forest floor…',.1);await tick();
   const G={x:-46,z:-50,w:92,h:76,ppu:12};const gm=STD(TX(paintGround(G,P)));groundPiece(G,gm,G.x,G.x+G.w,G.z,G.z+G.h,0);
@@ -45,7 +46,7 @@ export async function buildForest(){
   const logM=STD(TX(stumpTex(),2,1));for(const [x,z,r,l] of [[12,5,.4,3.2],[-14,-8,-.6,2.8],[24,-9,1.2,3]]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.42,.46,l,10),logM);m.rotation.z=Math.PI/2;m.rotation.y=r;m.position.set(x,.42,z);add(m);Mp.coll.push({cx:x,cz:z,r:1});}
   for(const [x,z] of [[4,6],[-20,8],[18,9],[-10,-3.5],[30,-6]]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.5,.6,.55,10),logM);m.position.set(x,.27,z);add(m);Mp.coll.push({cx:x,cz:z,r:.6});}
   post1(signpostSpr('Hero’s Home','East →'),36,-1.9);Mp.coll.push({cx:36,cz:-1.9,r:.25});
-  Mp.inter.push({x:36,z:-1.6,r:1.4,label:'Read sign',act:()=>say('Warning Sign',['Ashenwood Glade — wild monsters roam here!','Mochi loves Turnips, Jamoo loves Tomatoes, Bunhorn loves Pumpkins.','In battle choose "Feed" to tame them. The Guardian Stone to the west restores your strength.'])});
+  Mp.inter.push({x:36,z:-1.6,r:1.4,label:'Read sign',act:()=>say('Warning Sign',['Ashenwood Glade — wild monsters roam here!','Mochi loves Turnips, Jamoo loves Tomatoes, Bunhorn loves Pumpkins.','In battle choose "Feed" to tame them. The Guardian Stone to the west restores your strength.','Beyond the ruins in the far west sleeps Thornback, the bramble boar. Rare monsters roam the hollow it guards.'])});
   const R=mulberry(123),pines=[[],[],[]],plant=(x,z,s,k)=>pines[k].push({x,z,y:0,s,flip:R()<.5});
   const free=(x,z,r)=>freeAt(x,z,r)&&pathInfo(P,x,z).d>r*.6&&Math.hypot(x-POND.x,z-POND.z)>POND.r+1.2;
   for(let i=0;i<110;i++){const x=-46+R()*92,z=-40+R()*62;const inner=x>-34&&x<40&&z>-19&&z<13;if(inner)continue;if(z>9&&x>-37&&x<43)continue;if(Math.abs(z)<3&&x>30)continue;if(!free(x,z,.8))continue;plant(x,z,.85+R()*.5,i%3);}
@@ -61,14 +62,14 @@ export async function buildForest(){
   const mush=[];for(let i=0;i<46;i++){const x=-36+R()*76,z=-20+R()*34;if(!free(x,z,.4))continue;mush.push({x,z,s:.7+R()*.5,flip:R()<.5});}sprites(mushSpr(),.6,.52,mush,{});
   grassScatter(Mp,-40,44,-24,18,2600,(x,z)=>pathInfo(P,x,z).d<.15||Math.hypot(x-POND.x,z-POND.z)<POND.r+.5,R);
   // monster liar
-  const MF={};for(const t in MONS)MF[t]=[monSpr(t,0),monSpr(t,1)];const B=[-34,38,-19,13];
-  for(const [t,x,z] of [['mochi',22,3],['mochi',9,6],['jamoo',2,-5],['tanduk',-10,5],['mochi',-15,-5],['jamoo',-22,7],['tanduk',-23,-9],['tanduk',14,-11],['jamoo',27,-7]]){
-    mkCritter(Mp,MF[t],1.6,1.6,x,z,[Math.max(B[0],x-5),Math.min(B[1],x+5),Math.max(B[2],z-4),Math.min(B[3],z+4)],{kind:t,hop:1,faceR:1,home:[x,z],base:t==='tanduk'?1.3:t==='mochi'?.9:.6,chase:t==='tanduk'?2.5:t==='mochi'?1.9:1.3,cool:0});}
+  const B=[-34,38,-19,13];
+  for(const [t,x,z] of [['mochi',22,3],['mochi',9,6],['jamoo',2,-5],['tanduk',-10,5],['mochi',-15,-5],['jamoo',-22,7],['tanduk',-23,-9],['tanduk',14,-11],['jamoo',27,-7]])
+    spawnWild(Mp,t,x,z,B,{base:t==='tanduk'?1.3:t==='mochi'?.9:.6,chase:t==='tanduk'?2.5:t==='mochi'?1.9:1.3});
+  // W6: rare Lumoths come out at night; Thornback guards the west ruins (the way to Moonlit Hollow)
+  for(const [x,z] of [[-4,8],[18,-4]])spawnWild(Mp,'lumoth',x,z,B,{when:h=>h>=19||h<5});
+  spawnBoss(Mp,'thornback',-35.4,-1.4);
   Mp.anim=(dt,T)=>{wt.offset.x+=dt*.01;wt.offset.y=Math.sin(T*.5)*.03;crystal.rotation.y+=dt*1.2;crystal.position.y=4.5+Math.sin(T*2)*.12;
-    for(const c of Mp.critters){if(c.dead){if((c.resp-=dt)<=0){c.dead=false;c.x=c.home[0];c.z=c.home[1];c.m.visible=c.sh.visible=true;c.cool=2;}continue;}
-      const d=Math.hypot(hero.x-c.x,hero.z-c.z);if(c.cool>0){c.cool-=dt;c.sp=c.base;c.m.visible=Math.floor(T*10)%2===0;}else{c.m.visible=true;if(d<6.5&&!GS.talking){c.tx=clampN(hero.x,B[0],B[1]);c.tz=clampN(hero.z,B[2],B[3]);c.moving=true;c.sp=c.chase;}else c.sp=c.base;
-        if(d<1.05&&!GS.busy&&!GS.talking&&!bagOpen&&!monOpen){startBattle(c);return;}}
-      updCritter(c,dt);}};
+    wildMonsters(Mp,dt,T,B);};
   Mp.lampPos=[[SX,4.3,SZ,.5],[30,1.5,-2],[10,1.5,-4.6],[-12,1.5,3.6]];sprites(lampSpr(),.5,1.85,[{x:30,z:-2},{x:10,z:-4.6},{x:-12,z:3.6}],{cast:1});for(const q of [[30,-2],[10,-4.6],[-12,3.6]])Mp.coll.push({cx:q[0],cz:q[1],r:.18});glowPoints(Mp);fireflies(Mp,90,-36,40,-20,14);
-  Mp.exit=()=>hero.x>40.2?['farm',[-42.5,-9],'right']:null;
+  Mp.exit=()=>hero.x>40.2?['farm',[-42.5,-9],'right']:hero.x<-37.7&&Math.abs(hero.z+1.4)<2.6&&INV.bosses.thornback?['hollow',[22.4,0],'left']:null;
   return Mp;}

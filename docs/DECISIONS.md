@@ -126,3 +126,51 @@ Small choices made while implementing, so nobody has to rediscover them.
 - **Hotbar:** it now shows on every outdoor map and in the mine. Slots 8 and 9 look dimmed until you own the tool.
 - **Save:** `mine`, `fishLog` and `tools.pick` were added to `saveGame()` and `loadGame()`. `QUEST.pass` is saved inside QUEST.
 - **Debug:** spots `#pass`, `#mountain`, `#lake`, `#mine1` … `#mine12`. `window.__vil` gains `mine()`, `rocks()`, `fishing()`, `fishKey()`, `maps()` and `spots()`.
+
+## W6 – Monsters: rarity, bosses, evolution
+- **Rarity:** Common / Rare ★ / Epic ★★ / Legendary ★★★ (`MONS[t].rar`). There's no weather yet (W8), so time of day and mine depth decide where rarer monsters appear:
+
+  | Monster | Rarity | Element | Where / when | Loves |
+  |---|---|---|---|---|
+  | Lumoth | Rare | Light | Ashenwood + Moonlit Hollow, night 19–05 | Pumpkin |
+  | Thornfox | Epic | Fire | Moonlit Hollow, dusk 17–21 | River Trout |
+  | Glimmerite | Rare | Light | Old Mine floor 7+, 50% per floor | Ice Char |
+  | Magmole | Epic | Fire | Old Mine floor 9+, 35% per floor | Mud Catfish |
+  | Aurelion | Legendary | Light | Moonlit Hollow, dawn 05–07 | Golden Eel |
+
+  - Rare and stronger monsters sparkle in the world and have coloured stars on their battle tag.
+  - Taming chance is multiplied by 1 / 0.7 / 0.45 / 0.28 by rarity.
+  - Aurelion appears once a day and is gone for good once tamed.
+- **Bosses** stand still in the world and can't be tamed (Feed is refused). Press E near one to fight. They never come back. Each drops a unique material and unlocks something:
+
+  | Boss | Where | Drop | Unlocks |
+  |---|---|---|---|
+  | Thornback | Ashenwood west ruins | Thornback Tusk | The path west to a new map, **Moonlit Hollow** |
+  | Rockjaw | Mine floor 6, in front of the ladder | Golem Core | Floors 7–12 (the ladder is blocked until then) |
+  | Prism Wyrm | Mine floor 12 | Wyrm Scale | A crystal spring on floor 12: new fishing spot with Glowfin and the legendary Prism Koi |
+
+- **Boss materials** go to the Blacksmith. Each recipe appears only once you own its material:
+  - Tusk Spear (ATK +16): Tusk + 6 Iron Ore + 500 G
+  - Golem Plate (DEF +12): Core + 12 Iron Ore + 900 G
+  - Wyrmscale Blade (ATK +26): Scale + 3 Diamond + 2,500 G
+- **Moonlit Hollow** (`maps/hollow.js`) is a moonlit glade with standing stones, a moonstone altar (its inscription hints at the three timed spawns), moonflowers and a pond (`pond` fishing). Its light is always cool and dim, and it always has fireflies.
+- **Elements:** each monster has one of Fire, Water, Nature, Earth, Wind, Light or Dark.
+  - Strong matchups do ×1.5 and show "Weak!": Fire→Nature; Nature→Water, Earth; Water→Fire, Earth; Earth→Fire, Wind; Wind→Nature; Light↔Dark.
+  - The reverse matchup is resisted at ×0.75 and shows "Resist".
+  - Monster skills use the monster's element and the hero's Flame Slash is Fire. Basic attacks and the hero have no element.
+- **Affinity** runs 0–100 per tamed monster, starts at 10 and shows as hearts in the Monster window. It goes up by:
+  - feeding its favourite food from the Monster window: +8, once a day, also heals 30%
+  - winning a battle as partner: +3
+  - farm work: +1 per 5 tiles
+- **Evolution:** the six commons evolve at **Lv 10 with 60 affinity** using the Evolve button. Stats go up ×1.35 and the skill improves.
+  - Mochi → Mochi King, Jamoo → Grand Jamoo, Bunhorn → Stormhorn, Cave Bat → Duskwing, Pebblet → Boulderkin, Snapclaw → Tidecrusher.
+  - Evolved art is the base sprite recoloured plus one feature (crown, lightning, red eyes, crystal shards, golden claws), so the pixel style stays identical.
+  - Farm jobs carry over.
+  - Rare and stronger monsters don't evolve.
+- **Bestiary:** a tab in the Monster window listing all 20 entries — 11 species, 6 evolutions, 3 bosses.
+  - Unseen ones show a silhouette and their habitat hint.
+  - Seen ones show element and weakness; tamed ones also show their favourite food.
+  - Saved in `INV.dex`. Old saves mark the monsters you already own as tamed.
+- **Code:** wild-monster behaviour (chasing, time windows, sparkles, legendaries, bosses) moved into `systems/wild.js`, shared by the forest, the Hollow and the mine.
+- **Save:** `dex` and `bosses` were added to `saveGame()` and `loadGame()`. Affinity, fed-today and evolved type are stored on each monster in `INV.mon`.
+- **Debug:** spots `#thornback`, `#hollow`. `window.__vil.wild()` lists the monsters on the current map; `fishSpot()`.

@@ -9,8 +9,42 @@ export const MONS={
   // W5 cave monsters (Old Mine)
   batto:{name:'Cave Bat',hp:24,atk:9,def:2,spd:10,exp:12,gold:18,food:'tomat',skill:{n:'Sonic Screech',mp:3,type:'sleep'},desc:'A fluttering cave bat. Loves Tomatoes.'},
   pebble:{name:'Pebblet',hp:42,atk:10,def:8,spd:3,exp:16,gold:26,food:'labu',skill:{n:'Rock Slam',mp:3,type:'atk',pow:1.8},desc:'A little rock golem. Loves Pumpkins.'},
-  crab:{name:'Snapclaw',hp:34,atk:12,def:6,spd:6,exp:18,gold:30,food:'Minnow',skill:{n:'Bubble Shield',mp:3,type:'heal',pow:20},desc:'A crab from the underground pools. Loves Minnows.'}};
-export const FOODN={lobak:'Turnip',tomat:'Tomato',labu:'Pumpkin',Minnow:'Minnow'};
+  crab:{name:'Snapclaw',hp:34,atk:12,def:6,spd:6,exp:18,gold:30,food:'Minnow',skill:{n:'Bubble Shield',mp:3,type:'heal',pow:20},desc:'A crab from the underground pools. Loves Minnows.'},
+  // W6 rare / epic / legendary
+  lumoth:{name:'Lumoth',hp:30,atk:9,def:4,spd:9,exp:16,gold:30,food:'labu',skill:{n:'Moon Dust',mp:3,type:'sleep'},desc:'A moth that glows in the moonlight.'},
+  thornfox:{name:'Thornfox',hp:48,atk:15,def:6,spd:11,exp:26,gold:60,food:'River Trout',skill:{n:'Ember Fang',mp:3,type:'atk',pow:1.9},desc:'A fox with a burning tail and a bramble mane.'},
+  glimmer:{name:'Glimmerite',hp:44,atk:12,def:12,spd:5,exp:22,gold:50,food:'Ice Char',skill:{n:'Prism Guard',mp:3,type:'heal',pow:26},desc:'A slime grown from living crystal.'},
+  magmole:{name:'Magmole',hp:60,atk:18,def:10,spd:6,exp:30,gold:80,food:'Mud Catfish',skill:{n:'Lava Dig',mp:3,type:'atk',pow:2},desc:'A mole that swims through hot rock.'},
+  aurelion:{name:'Aurelion',hp:90,atk:22,def:14,spd:12,exp:60,gold:200,food:'Golden Eel',skill:{n:'Sunburst',mp:3,type:'atk',pow:2.2},desc:'A golden deer said to appear only at dawn.'},
+  // W6 evolved forms
+  mochi2:{name:'Mochi King',hp:38,atk:10,def:4,spd:6,exp:16,gold:24,food:'lobak',skill:{n:'Royal Jelly',mp:3,type:'heal',pow:34},desc:'A crowned slime. Its jelly heals the whole party’s spirits.'},
+  jamoo2:{name:'Grand Jamoo',hp:48,atk:11,def:7,spd:4,exp:20,gold:30,food:'tomat',skill:{n:'Slumber Spores',mp:3,type:'sleep'},desc:'An ancient mushroom with a royal cap.'},
+  tanduk2:{name:'Stormhorn',hp:42,atk:16,def:5,spd:10,exp:24,gold:36,food:'labu',skill:{n:'Thunder Butt',mp:3,type:'atk',pow:2.1},desc:'Its horn crackles with storm power.'},
+  batto2:{name:'Duskwing',hp:34,atk:13,def:4,spd:13,exp:22,gold:32,food:'tomat',skill:{n:'Night Screech',mp:3,type:'sleep'},desc:'A great bat with crimson eyes.'},
+  pebble2:{name:'Boulderkin',hp:60,atk:14,def:13,spd:4,exp:28,gold:44,food:'labu',skill:{n:'Avalanche',mp:3,type:'atk',pow:2.1},desc:'A golem studded with crystal.'},
+  crab2:{name:'Tidecrusher',hp:48,atk:17,def:10,spd:7,exp:30,gold:50,food:'Minnow',skill:{n:'Tidal Shield',mp:3,type:'heal',pow:34},desc:'A crab with golden claws strong enough to crack stone.'},
+  // W6 area bosses (cannot be tamed)
+  thornback:{name:'Thornback',boss:1,lv:8,hp:260,atk:17,def:9,spd:5,exp:12,gold:300,drop:'Thornback Tusk',skill:{n:'Bramble Charge',mp:0,type:'atk',pow:1.8},desc:'The bramble boar that rules the west of Ashenwood.'},
+  rockjaw:{name:'Rockjaw',boss:1,lv:12,hp:520,atk:26,def:20,spd:4,exp:20,gold:800,drop:'Golem Core',skill:{n:'Quake',mp:0,type:'atk',pow:1.7},desc:'An iron golem king guarding the way below the Iron Deeps.'},
+  wyrm:{name:'Prism Wyrm',boss:1,lv:20,hp:900,atk:38,def:26,spd:9,exp:30,gold:2500,drop:'Wyrm Scale',skill:{n:'Prism Breath',mp:0,type:'atk',pow:2},desc:'A crystal dragon coiled at the bottom of the Old Mine.'}};
+/* W6 metadata: rarity 0 Common · 1 Rare · 2 Epic · 3 Legendary, element, where/when, evolution, base form */
+const META={mochi:['water',0,'Ashenwood Glade, Moonlit Hollow · any time','mochi2'],jamoo:['nature',0,'Ashenwood Glade, Moonlit Hollow · any time','jamoo2'],tanduk:['wind',0,'Ashenwood Glade · any time','tanduk2'],
+  batto:['dark',0,'Old Mine · every floor','batto2'],pebble:['earth',0,'Old Mine · floor 3 and below','pebble2'],crab:['water',0,'Old Mine · floor 5 and below','crab2'],
+  lumoth:['light',1,'Ashenwood Glade, Moonlit Hollow · night (19:00–05:00)'],thornfox:['fire',2,'Moonlit Hollow · dusk (17:00–21:00)'],glimmer:['light',1,'Old Mine · floor 7 and below'],
+  magmole:['fire',2,'Old Mine · floor 9 and below'],aurelion:['light',3,'Moonlit Hollow · dawn (05:00–07:00), one a day'],
+  mochi2:['water',0,'Evolves from Mochi'],jamoo2:['nature',0,'Evolves from Jamoo'],tanduk2:['wind',0,'Evolves from Bunhorn'],batto2:['dark',0,'Evolves from Cave Bat'],pebble2:['earth',0,'Evolves from Pebblet'],crab2:['water',0,'Evolves from Snapclaw'],
+  thornback:['nature',2,'Boss · Ashenwood Glade, west ruins'],rockjaw:['earth',2,'Boss · Old Mine, floor 6'],wyrm:['light',3,'Boss · Old Mine, floor 12']};
+for(const [k,[el,rar,hab,evo]] of Object.entries(META))Object.assign(MONS[k],{el,rar,hab,evo:evo||null});
+for(const [k,M] of Object.entries(MONS))if(M.evo)MONS[M.evo].base=k;
+export const RARITY=['Common','Rare','Epic','Legendary'],STARS=['','★','★★','★★★'],TAME=[1,.7,.45,.28];
+export const ELN={fire:'Fire',water:'Water',nature:'Nature',earth:'Earth',wind:'Wind',light:'Light',dark:'Dark'};
+// attacker element beats these defender elements (x1.5); the reverse is resisted (x0.75)
+export const STRONG={fire:['nature'],nature:['water','earth'],water:['fire','earth'],earth:['fire','wind'],wind:['nature'],light:['dark'],dark:['light']};
+export const weakTo=el=>Object.keys(STRONG).filter(a=>STRONG[a].includes(el));
+export function elMult(atk,def){if(!atk||!def)return 1;if(STRONG[atk].includes(def))return 1.5;if(STRONG[def].includes(atk))return .75;return 1;}
+export const baseOf=t=>MONS[t].base||t;
+export function mkBoss(type){const B=MONS[type];return{type,name:B.name,lv:B.lv,exp:0,hp:B.hp,mhp:B.hp,mp:99,mmp:99,atk:B.atk,def:B.def,spd:B.spd,boss:true};}
+export const FOODN={lobak:'Turnip',tomat:'Tomato',labu:'Pumpkin',Minnow:'Minnow','River Trout':'River Trout','Ice Char':'Ice Char','Mud Catfish':'Mud Catfish','Golden Eel':'Golden Eel'};
 export const CROPS=['lobak','tomat','labu'];
 export function mkMon(type,lv){const B=MONS[type],k=1+.18*(lv-1);return{type,name:B.name,lv,exp:0,hp:Math.round(B.hp*k),mhp:Math.round(B.hp*k),mp:9,mmp:9,atk:Math.round(B.atk*k),def:Math.round(B.def*k),spd:B.spd};}
 export const Battle=(()=>{
@@ -26,7 +60,7 @@ export const Battle=(()=>{
   function start(o){return new Promise(res=>{done=res;O=o;prep();active=true;g=el('bcv').getContext('2d');g.imageSmoothingEnabled=false;
     const U=[{side:'P',kind:'hero',ref:o.hero,pos:PPOS[0],atb:.45+Math.random()*.3}];
     if(o.partner&&o.partner.hp>0)U.push({side:'P',kind:'mon',type:o.partner.type,ref:o.partner,pos:PPOS[1],atb:.3+Math.random()*.3});
-    o.enemies.forEach((m,i)=>U.push({side:'E',kind:'mon',type:m.type,ref:m,pos:EPOS[i],atb:Math.random()*.35}));
+    o.enemies.forEach((m,i)=>U.push({side:'E',kind:'mon',type:m.type,ref:m,pos:MONS[m.type].boss?[96,128]:EPOS[i],big:!!MONS[m.type].boss,atb:Math.random()*.35}));
     for(const u of U){u.dx=0;u.blink=0;u.fade=0;u.sleep=0;u.defend=false;u.gone=false;u.hide=false;}
     S={U,t:0,busy:true,menu:null,over:false,fx:[],cap:[],exp:0,gold:0,cursor:null,orb:null};
     el('battle').classList.add('show');fit();addEventListener('resize',fit);addEventListener('keydown',onKey,true);
@@ -34,20 +68,21 @@ export const Battle=(()=>{
     setTimeout(()=>{S.busy=false;say('');},1100);last=performance.now();raf=requestAnimationFrame(loop);});}
   function finish(r){active=false;cancelAnimationFrame(raf);removeEventListener('keydown',onKey,true);removeEventListener('resize',fit);el('battle').classList.remove('show');el('bmenu').classList.remove('show');el('bnums').innerHTML='';done(r);}
   function say(t){el('bmsg').textContent=t;el('bmsg').classList.toggle('show',!!t);}
-  function num(u,txt,cls){const d=document.createElement('span');d.textContent=txt;d.className='n '+(cls||'');d.style.left=(u.pos[0]/320*100)+'%';d.style.top=((u.pos[1]-(u.kind==='hero'?54:50))/180*100)+'%';el('bnums').appendChild(d);setTimeout(()=>d.remove(),900);}
-  function fx(u,type){S.fx.push({type,x:u.pos[0],y:u.pos[1]-(u.kind==='hero'?26:22),t:0});}
+  function num(u,txt,cls,dy){const d=document.createElement('span');d.textContent=txt;d.className='n '+(cls||'');d.style.left=(u.pos[0]/320*100)+'%';d.style.top=((u.pos[1]-(u.kind==='hero'?54:u.big?96:50)+(dy||0))/180*100)+'%';el('bnums').appendChild(d);setTimeout(()=>d.remove(),900);}
+  function fx(u,type){S.fx.push({type,x:u.pos[0],y:u.pos[1]-(u.kind==='hero'?26:u.big?48:22),t:0});}
   function dmg(a,t,pow){let d=Math.round(eff(a,'atk')*(pow||1)*(.9+Math.random()*.25)-eff(t,'def')*.6);d=Math.max(1,d);if(t.defend)d=Math.max(1,Math.round(d/2));return d;}
   /* ---------- aksi ---------- */
-  async function hit(a,t,pow,kind){a.dx=a.side==='P'?-16:16;a.act=.3;await wait(170);if(!alive(t)){a.dx=0;return;}
-    const d=dmg(a,t,pow);t.ref.hp=Math.max(0,t.ref.hp-d);t.blink=.4;fx(t,kind||'slash');sfx(kind==='fire'?'fire':'hit');num(t,d);if(t.sleep&&Math.random()<.6)t.sleep=0;
+  const elOf=u=>u.kind==='hero'?null:MONS[u.type].el;
+  async function hit(a,t,pow,kind,el){a.dx=a.side==='P'?-16:16;a.act=.3;await wait(170);if(!alive(t)){a.dx=0;return;}
+    const em=elMult(el||(kind==='fire'?'fire':null),elOf(t));let d=Math.max(1,Math.round(dmg(a,t,pow)*em));if(em>1)num(t,'Weak!','w',-12);else if(em<1)num(t,'Resist','b',-12);t.ref.hp=Math.max(0,t.ref.hp-d);t.blink=.4;fx(t,kind||'slash');sfx(kind==='fire'?'fire':'hit');num(t,d);if(t.sleep&&Math.random()<.6)t.sleep=0;
     await wait(420);a.dx=0;if(t.ref.hp<=0){if(t.side==='E'){t.fade=.001;S.exp+=MONS[t.type].exp*t.ref.lv;S.gold+=MONS[t.type].gold;await wait(450);t.gone=true;}else{say(t.ref.name+' is down!');await wait(700);say('');}}}
   async function heal(a,t,amt){a.act=.3;fx(t,'heal');sfx('heal');const v=Math.min(amt,t.ref.mhp-t.ref.hp);t.ref.hp+=v;num(t,'+'+v,'g');await wait(600);}
   async function sleepSpell(a,t){a.act=.3;fx(t,'spore');sfx('fire');await wait(400);if(Math.random()<.75){t.sleep=2;num(t,'Zzz','b');}else num(t,'Miss','b');await wait(450);}
   async function throwFood(a,t,food){if(CROPS.includes(food))O.crops[food]--;else O.items[food]--;a.act=.3;S.orb={x0:a.pos[0]-8,y0:a.pos[1]-34,x1:t.pos[0],y1:t.pos[1]-20,t:0,food};sfx('whoosh');await wait(520);S.orb=null;
-    const B=MONS[t.type];if(B.food!==food){fx(t,'heal');const v=Math.min(6,t.ref.mhp-t.ref.hp);t.ref.hp+=v;say(t.ref.name+' eats it… but is not impressed. (Loves '+FOODN[B.food]+')');await wait(1300);say('');return;}
+    const B=MONS[t.type];if(B.boss){say(t.ref.name+' ignores the food. A boss can’t be tamed!');sfx('deny');await wait(1300);say('');return;}if(B.food!==food){fx(t,'heal');const v=Math.min(6,t.ref.mhp-t.ref.hp);t.ref.hp+=v;say(t.ref.name+' eats it… but is not impressed. (Loves '+FOODN[B.food]+')');await wait(1300);say('');return;}
     say(t.ref.name+' devours its favorite '+(FOODN[food]||food)+'!');fx(t,'heart');sfx('heal');await wait(700);
     if(!O.canCatch(S.cap.length)){say('Your monster party is full! (max 6)');await wait(1200);say('');return;}
-    const p=Math.min(.97,.45+.5*(1-t.ref.hp/t.ref.mhp)+(t.sleep?.15:0));
+    const p=Math.min(.97,.45+.5*(1-t.ref.hp/t.ref.mhp)+(t.sleep?.15:0))*TAME[B.rar||0];
     for(let i=0;i<3;i++){t.wig=.3;sfx('seed');await wait(430);}
     if(Math.random()<p){fx(t,'star');sfx('catch');say(t.ref.name+' became your friend!');t.fade=.001;await wait(900);t.gone=true;t.ref.hp=Math.max(t.ref.hp,Math.round(t.ref.mhp*.5));S.cap.push(t.ref);S.exp+=Math.round(MONS[t.type].exp*t.ref.lv*.6);say('');}
     else{say(t.ref.name+' is still wary… weaken it first, then try again.');sfx('deny');await wait(1200);say('');}}
@@ -59,7 +94,7 @@ export const Battle=(()=>{
   async function enemyAct(u){S.busy=true;const B=MONS[u.type],P=pals();if(!P.length){S.busy=false;return;}const t=P[Math.random()*P.length|0];
     if(Math.random()<.28){const sk=B.skill;say(u.ref.name+': '+sk.n+'!');await wait(450);
       if(sk.type==='heal'){const w=foes().sort((a,b)=>a.ref.hp/a.ref.mhp-b.ref.hp/b.ref.mhp)[0];if(w.ref.hp<w.ref.mhp)await heal(u,w,sk.pow);else await hit(u,t,1);}
-      else if(sk.type==='sleep')await sleepSpell(u,t);else await hit(u,t,sk.pow);say('');}
+      else if(sk.type==='sleep')await sleepSpell(u,t);else await hit(u,t,sk.pow,null,B.el);say('');}
     else await hit(u,t,1);
     u.atb=0;await check();S.busy=false;}
   /* ---------- menu ---------- */
@@ -84,7 +119,7 @@ export const Battle=(()=>{
       it.push({l:'Feed',i:'food',fn:()=>{const L=[];for(const k of CROPS)L.push({l:'Throw '+FOODN[k],i:'food',r:'×'+(O.crops[k]||0),dis:!(O.crops[k]>0),fn:()=>targets(u,foes(),t=>run(u,()=>throwFood(u,t,k)))});
         for(const k of O.fish||[])if(O.items[k]>0)L.push({l:'Throw '+k,i:'food',r:'×'+O.items[k],fn:()=>targets(u,foes(),t=>run(u,()=>throwFood(u,t,k)))});
         L.push({l:'← Back',fn:()=>rootMenu(u)});menu('Throw its favorite food',L);}});}
-    else{const sk=MONS[u.type].skill;it.push({l:sk.n,i:'skill',r:sk.mp+' MP',dis:u.ref.mp<sk.mp,fn:()=>{const go=t=>run(u,async()=>{u.ref.mp-=sk.mp;say(sk.n+'!');if(sk.type==='heal')await heal(u,t,sk.pow);else if(sk.type==='sleep')await sleepSpell(u,t);else await hit(u,t,sk.pow);say('');});
+    else{const sk=MONS[u.type].skill;it.push({l:sk.n,i:'skill',r:sk.mp+' MP',dis:u.ref.mp<sk.mp,fn:()=>{const go=t=>run(u,async()=>{u.ref.mp-=sk.mp;say(sk.n+'!');if(sk.type==='heal')await heal(u,t,sk.pow);else if(sk.type==='sleep')await sleepSpell(u,t);else await hit(u,t,sk.pow,null,MONS[u.type].el);say('');});
         targets(u,sk.type==='heal'?pals():foes(),go);}});}
     it.push({l:'Defend',i:'def',fn:()=>run(u,async()=>{u.defend=true;num(u,'Defend','b');await wait(350);})});
     if(hero)it.push({l:'Flee',i:'run',fn:()=>run(u,async()=>{say('Trying to flee…');await wait(600);if(Math.random()<.75){S.over=true;sfx('whoosh');say('Got away!');await wait(700);finish({fled:true,exp:0,gold:0,captured:S.cap});}else{say('Couldn’t escape!');await wait(700);say('');}})});
@@ -98,7 +133,7 @@ export const Battle=(()=>{
     if(u.kind==='hero'){const dead=u.ref.hp<=0,fr=u.act>0||u.dx?HERO.left.walk[Math.floor(S.t*10)%4]:HERO.left.idle[Math.floor(S.t*1.6)%2];
       if(dead){g.save();g.translate(x,y-6);g.rotate(-Math.PI/2);g.drawImage(HERO.left.idle[0],-25,-16);g.restore();}else g.drawImage(fr,Math.round(x-16),Math.round(y-50));}
     else{const dead=u.ref.hp<=0&&u.side==='P',fr=MS[u.type][u.side==='E'?'r':'l'][u.sleep?0:Math.floor(S.t*3+i)%2];
-      if(dead){g.globalAlpha=.45;g.drawImage(fr,Math.round(x-24),Math.round(y-30),48,30);}else g.drawImage(fr,Math.round(x-24),Math.round(y-47));}
+      if(dead){g.globalAlpha=.45;g.drawImage(fr,Math.round(x-24),Math.round(y-30),48,30);}else if(u.big)g.drawImage(fr,Math.round(x-48),Math.round(y-94));else g.drawImage(fr,Math.round(x-24),Math.round(y-47));}
     g.globalAlpha=1;if(u.sleep&&alive(u)){g.fillStyle='#fff';g.font='bold 9px monospace';g.fillText('z',x+10,y-42-Math.sin(S.t*3)*2);g.fillText('Z',x+16,y-50-Math.sin(S.t*3+1)*2);}
     if(u.defend&&alive(u)){g.strokeStyle='rgba(160,220,255,.8)';g.lineWidth=1;g.beginPath();g.arc(x+(u.side==='P'?-12:12),y-18,10,u.side==='P'?2:-1.14,u.side==='P'?4.28:1.14);g.stroke();}}
   function draw(dt){g.drawImage(BG,0,0);const L=S.U.map((u,i)=>[u,i]).sort((a,b)=>a[0].pos[1]-b[0].pos[1]);for(const [u,i] of L){if(u.blink>0)u.blink-=dt;if(u.fade>0)u.fade+=dt;if(u.act>0)u.act-=dt;if(u.wig>0)u.wig-=dt;unitDraw(u,i);}
@@ -113,7 +148,7 @@ export const Battle=(()=>{
       else if(f.type==='star'){g.fillStyle='#fff3a0';for(let i=0;i<8;i++){const a=i*.785,r=6+k*22;g.globalAlpha=1-k;g.fillRect(f.x+Math.cos(a)*r-1,f.y+Math.sin(a)*r-1,3,3);}}}
     g.globalAlpha=1;}
   function panel(){let h='';
-    for(const u of S.U){if(u.side!=='E'||u.gone||u.fade>0)continue;const r=u.ref,p=Math.max(0,r.hp/r.mhp);h+='<div class="tag" style="left:'+(u.pos[0]/320*100)+'%;top:'+((u.pos[1]-58)/180*100)+'%"><b>'+r.name+'</b><i>Lv'+r.lv+'</i><u><s style="width:'+Math.round(p*100)+'%"></s></u></div>';}
+    for(const u of S.U){if(u.side!=='E'||u.gone||u.fade>0)continue;const r=u.ref,p=Math.max(0,r.hp/r.mhp);const M=MONS[u.type];h+='<div class="tag r'+(M.rar||0)+'" style="left:'+(u.pos[0]/320*100)+'%;top:'+((u.pos[1]-(u.big?104:58))/180*100)+'%"><b>'+(M.rar?STARS[M.rar]+' ':'')+r.name+'</b><i>Lv'+r.lv+' · '+ELN[M.el]+'</i><u><s style="width:'+Math.round(p*100)+'%"></s></u></div>';}
     h+='<div id="bpa">';
     for(const u of S.U.filter(u=>u.side==='P')){const r=u.ref,act=S.menu&&S.menu.u===u,hp=Math.max(0,r.hp/r.mhp);
       h+='<div class="card'+(act?' act':'')+(r.hp<=0?' ko':'')+'"><img src="'+face(u)+'" alt=""><div><p><b>'+r.name+'</b><i>Lv'+r.lv+'</i>'+(u.sleep?'<em>asleep</em>':u.defend?'<em>defending</em>':'')+'</p>'+

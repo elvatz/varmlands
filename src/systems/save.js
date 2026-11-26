@@ -4,7 +4,7 @@ import {Battle} from './battle.js';
 import {$} from '../core/dom.js';
 import {HS,INV,QUEST} from './player.js';
 import {FIELD} from './farming.js';
-import {hero} from '../main.js';
+import {hero} from '../core/hero.js';
 
 /* ================= SAVE / LOAD (localStorage) ================= */
 const SAVE_KEY='aetherion-willowmere-v1';

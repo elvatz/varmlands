@@ -9,7 +9,10 @@ import {INV} from './player.js';
 import {tire} from './hunger.js';
 import {shopOpen} from './shops.js';
 import {millOpen} from './mill.js';
-import {bagOpen,hero,hud,monOpen,toast} from '../main.js';
+import {hud,toast} from '../ui/hud.js';
+import {bagOpen} from '../ui/bag.js';
+import {monOpen} from '../ui/monsters.js';
+import {hero} from '../core/hero.js';
 
 /* ================= PETA 2: RUMAH & LADANG ================= */
 export const FB={x0:-12,z0:-6,w:30,h:20};

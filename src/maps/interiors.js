@@ -12,7 +12,9 @@ import {sleep} from '../systems/time.js';
 import {glowPoints} from '../systems/nightfx.js';
 import {chiefTalk} from '../systems/quests.js';
 import {openMill} from '../systems/mill.js';
-import {hero,say,toggleBag} from '../main.js';
+import {say} from '../ui/dialog.js';
+import {toggleBag} from '../ui/bag.js';
+import {hero} from '../core/hero.js';
 
 /* ================= INTERIORS (every building can be entered) ================= */
 export const INTS={

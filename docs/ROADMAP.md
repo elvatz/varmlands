@@ -6,7 +6,7 @@ Core loop: farm → food → energy → mine/expedition → materials → tools 
 - [x] Auto-save (day, time, inventory, field, monsters, quest, position)
 - [x] Soil rules (harvest reverts tile; unplanted tilled soil reverts after a day)
 - [x] VS Code project (Vite + Three.js)
-- [ ] Split `src/main.js` into modules per system; convert `public/js/*` to ES modules
+- [x] Split `src/main.js` into modules per system; convert `public/js/*` to ES modules
 
 ## W2 – Wood, tool tiers, blacksmith
 - Marked trees can be chopped; each tree type needs an axe tier; trees regrow after some days.

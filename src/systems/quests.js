@@ -1,7 +1,8 @@
 /* Chief Oswin quest line. */
 import {AudioSys} from './audio.js';
 import {INV,QUEST,give} from './player.js';
-import {hud,say,toast} from '../main.js';
+import {hud,toast} from '../ui/hud.js';
+import {say} from '../ui/dialog.js';
 
 export function questText(){return['Meet Chief Oswin in the big house at the top of the village.','Bring 3 Turnips to Chief Oswin. ('+Math.min(3,INV.crop.lobak)+'/3)',
   INV.items['Wheat Sack']?'Grind the wheat sack at the Watermill (Home & Farm map).':INV.items['Flour']?'Trade the flour for bread at Hilda’s Bakery.':QUEST.bread?'Tell Chief Oswin the bread is done.':'Grind wheat, then trade the flour for bread at the Bakery.',

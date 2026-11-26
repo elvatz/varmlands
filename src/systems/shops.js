@@ -2,7 +2,7 @@
 import {AudioSys} from './audio.js';
 import {$} from '../core/dom.js';
 import {INV,QUEST} from './player.js';
-import {hud,toast} from '../main.js';
+import {hud,toast} from '../ui/hud.js';
 
 /* ================= TOKO ================= */
 export const SHOPS={item:{title:'Item Shop',buy:[['seed:lobak','Turnip Seeds','Grows in 3 days. Sells for 45 G.',20],['seed:tomat','Tomato Seeds','Grows in 3 days. Sells for 70 G.',35],['seed:labu','Pumpkin Seeds','Grows in 3 days. Sells for 95 G.',45],['item:Healing Potion','Healing Potion','Restores 50 HP.',50],['item:Lantern','Lantern','For exploring caves.',80]],

@@ -13,8 +13,12 @@ export const GS={
   tmin:360,hemi:null,day:1,sun:undefined,
   // systems/hunger
   hunger:70,wasHungry:false,
+  // ui/hud
+  toastT:0,
+  // ui/dialog
+  talking:null,
   // main
-  talking:null,last:undefined,
+  last:undefined,
   // core/input
   zoom:2,
 };

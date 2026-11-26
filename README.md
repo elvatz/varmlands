@@ -18,17 +18,19 @@ npm run preview  # serve the build
 
 | Path | What |
 |---|---|
-| `index.html` | DOM for HUD, windows (bag, monsters, shop, mill), battle stage |
+| `index.html` | DOM for HUD, windows (bag, monsters, shop, smithy, mill), battle stage |
 | `src/style.css` | All UI styles |
-| `src/main.js` | The game: renderer + post-processing, maps, interiors, farming, NPCs, quests, time, save/load |
-| `public/js/chars.js` | Helpers + pixel characters (`HERO`, `NPCK`, `charSet`) |
-| `public/js/art.js` | Procedural pixel-art painters (textures, monsters, icons, battle backgrounds) |
-| `public/js/audio.js` | `AudioSys` – Web Audio music (flute + guitar), nature ambience, SFX |
-| `public/js/battle.js` | `MONS`, `mkMon`, `Battle` – turn-based battle + capture |
+| `src/main.js` | Entry: boot, frame loop, adaptive quality ladder, `window.__vil` debug helpers |
+| `src/core/` | `state.js` (shared mutable state `GS`), `hero.js`, `dom.js`, `renderer.js`, `geom.js`, `sprites.js`, `particles.js`, `post.js`, `input.js` |
+| `src/art/` | `chars.js` (pixel characters `HERO`, `NPCK`, `charSet`), `art.js` (procedural painters: textures, monsters, icons, battle BG) |
+| `src/maps/` | `common.js` (map registry, collision, shared props), `buildings.js`, `village.js`, `farm.js`, `forest.js`, `interiors.js`, `index.js` (`buildMap` / `goMap`), `spots.js` (debug hashes) |
+| `src/systems/` | `player.js` (INV/HS/QUEST), `save.js`, `farming.js`, `time.js`, `hunger.js`, `nightfx.js`, `shops.js`, `monsters.js` (jobs + encounters), `quests.js`, `mill.js`, `audio.js`, `battle.js` |
+| `src/ui/` | `hud.js`, `dialog.js`, `bag.js`, `monsters.js` |
 | `docs/ROADMAP.md` | Content milestones W1–W8 |
+| `docs/DECISIONS.md` | Small design decisions taken while implementing |
 
-The four files in `public/js` are classic scripts that define globals used by `src/main.js`.
-Converting them to ES modules (add `export`, then `import` in `main.js`) is the first refactor in the roadmap.
+Everything is plain ES modules. A value that more than one module *writes* lives on `GS` in `src/core/state.js`;
+everything else is a normal `export` from the module that owns it.
 
 ## Controls
 

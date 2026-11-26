@@ -10,7 +10,8 @@ import {mkChar,sprites} from '../core/sprites.js';
 import {barrel,bench,crate,fence,freeAt,grassScatter,newMap,plantForest,post1,postsMesh,smokeSystem,waterWheel} from './common.js';
 import {FRONT_LOG,buildHouse} from './buildings.js';
 import {fireflies,glowPoints} from '../systems/nightfx.js';
-import {hero,say} from '../main.js';
+import {say} from '../ui/dialog.js';
+import {hero} from '../core/hero.js';
 
 /* ================= PETA 1: DESA WILLOWMERE ================= */
 const RZ0=1.5,RZ1=7.2,TERR=-24,TERH=1.6,STZ=-21.4,BR={x:1.25,z0:.9,z1:7.8,peak:.75};

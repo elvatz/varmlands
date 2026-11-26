@@ -12,7 +12,9 @@ import {MAPS} from '../maps/common.js';
 import {goMap} from '../maps/index.js';
 import {HS,INV,bonus,gainExp} from './player.js';
 import {FB,FIELD,repaintTile,updCrop} from './farming.js';
-import {hero,hud,monOpen,renderMon,toast} from '../main.js';
+import {hud,toast} from '../ui/hud.js';
+import {monOpen,renderMon} from '../ui/monsters.js';
+import {hero} from '../core/hero.js';
 
 /* ================= JENDELA MONSTER & TUGAS LADANG ================= */
 export const JOBS={mochi:{id:'water',name:'Watering',desc:'Waters dry tiles that have seeds or crops'},jamoo:{id:'harvest',name:'Harvesting',desc:'Picks ripe crops into your bag'}};

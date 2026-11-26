@@ -3,7 +3,7 @@ import {GS} from '../core/state.js';
 import {AudioSys} from './audio.js';
 import {$} from '../core/dom.js';
 import {INV,give} from './player.js';
-import {hud,toast} from '../main.js';
+import {hud,toast} from '../ui/hud.js';
 
 export let millOpen=false,milling=false;
 function millText(){$('millT').textContent='Wheat Sacks: '+(INV.items['Wheat Sack']||0)+' · Flour: '+(INV.items['Flour']||0);}

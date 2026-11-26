@@ -7,7 +7,10 @@ import {renderer,scene} from './renderer.js';
 import {useTool} from '../systems/farming.js';
 import {closeShop,shopOpen} from '../systems/shops.js';
 import {closeMill,millOpen} from '../systems/mill.js';
-import {bagOpen,hud,monOpen,talk,toggleBag,toggleMon} from '../main.js';
+import {hud} from '../ui/hud.js';
+import {talk} from '../ui/dialog.js';
+import {bagOpen,toggleBag} from '../ui/bag.js';
+import {monOpen,toggleMon} from '../ui/monsters.js';
 
 /* ================= INPUT ================= */
 export const keys={};export let zoomT=2;export const ZD={2:21,1:31,.5:46};

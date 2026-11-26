@@ -4,7 +4,7 @@ import {GS} from '../core/state.js';
 import {cv} from '../art/chars.js';
 import {TX} from '../core/renderer.js';
 import {night} from './time.js';
-import {hero} from '../main.js';
+import {hero} from '../core/hero.js';
 
 let GLOWT=null;function glowTex(){if(GLOWT)return GLOWT;const c=cv(64,64),x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,236,170,1)');gr.addColorStop(.25,'rgba(255,190,90,.55)');gr.addColorStop(1,'rgba(255,160,60,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return GLOWT=TX(c,null,null,{smooth:1,nomip:1});}
 export function glowPoints(Mp){const P=Mp.lampPos;if(!P||!P.length)return;const pos=new Float32Array(P.length*3);P.forEach((p,i)=>{pos[i*3]=p[0];pos[i*3+1]=p[1];pos[i*3+2]=p[2];});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));

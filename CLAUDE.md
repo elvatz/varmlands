@@ -14,12 +14,14 @@
 - Hunger: slow when idle, faster when walking/running/farming; starving = walk only. Forced sleep at 00:00.
 - Soil: harvested tile reverts to plain ground; tilled but unplanted soil reverts at day change.
 
-## Code map (`src/main.js`)
-- `MAPS` / `BUILD` / `buildMap(id)` / `goMap(id,pos,dir)` – lazy maps; `ROOT` = map being built, `M` = current map.
-- `INTS` – interiors table (`in:<id>`), furniture kit `k`.
-- `FIELD` (till/wet/crop/stage), `INV`, `HS` (hero stats + monsters), `QUEST`, `SHOPS`, `JOBS`, `WORK`.
-- Time: `tmin`, `day`, `dayLight()`; night FX: `glowPoints`, `fireflies`, `PLS`.
-- `saveGame()` / `loadGame()` – add every new persistent field to both.
+## Code map (`src/`)
+- `main.js` – boot + frame loop only. Systems live in `core/`, `maps/`, `systems/`, `ui/`, art in `art/`.
+- `core/state.js` – `GS`: shared mutable state written by more than one module (`GS.M` current map, `GS.ROOT` map being built, `GS.day`, `GS.tmin`, `GS.hunger`, `GS.tool`, `GS.busy`, …).
+- `maps/common.js` `MAPS`; `maps/index.js` `BUILD` / `buildMap(id)` / `goMap(id,pos,dir)` – lazy maps.
+- `maps/interiors.js` `INTS` – interiors table (`in:<id>`), furniture kit `k`.
+- `systems/farming.js` `FIELD` (till/wet/crop/stage); `systems/player.js` `INV`, `HS` (hero stats + monsters), `QUEST`; `systems/shops.js` `SHOPS`; `systems/monsters.js` `JOBS`, `WORK`.
+- Time: `systems/time.js` (`dayLight()`, `sleep()`); night FX: `systems/nightfx.js` (`glowPoints`, `fireflies`, `PLS`).
+- `systems/save.js` `saveGame()` / `loadGame()` – add every new persistent field to both.
 
 ## Performance
 - MeshLambertMaterial only, instanced sprites, PCF shadows, adaptive quality ladder. Target 60 fps on an integrated-GPU laptop.

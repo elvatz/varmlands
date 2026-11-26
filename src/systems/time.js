@@ -11,7 +11,10 @@ import {FIELD,repaintTile,updCrop} from './farming.js';
 import {closeShop,shopOpen} from './shops.js';
 import {WORK} from './monsters.js';
 import {questText} from './quests.js';
-import {hero,hud,toast,toggleBag,toggleMon} from '../main.js';
+import {hud,toast} from '../ui/hud.js';
+import {toggleBag} from '../ui/bag.js';
+import {toggleMon} from '../ui/monsters.js';
+import {hero} from '../core/hero.js';
 
 export let night=0;
 export async function sleep(force){if(GS.busy)return;GS.busy=true;GS.talking=null;$('dlg').classList.remove('show');if(shopOpen)closeShop();toggleBag(false);toggleMon(false);const f=$('fade');f.querySelector('span').textContent=force?'Midnight… you collapse into sleep':'Zzz…';f.classList.add('on');AudioSys.sfx('sleep');await new Promise(r=>setTimeout(r,1300));

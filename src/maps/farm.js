@@ -12,7 +12,8 @@ import {barrel,bench,crate,fence,freeAt,grassScatter,newMap,plantForest,post1,po
 import {FRONT_LOG,buildHouse} from './buildings.js';
 import {FB,FIELD,cropMeshes,updCrop} from '../systems/farming.js';
 import {fireflies,glowPoints} from '../systems/nightfx.js';
-import {hero,say} from '../main.js';
+import {say} from '../ui/dialog.js';
+import {hero} from '../core/hero.js';
 
 /* ================= PETA 2: RUMAH & LADANG ================= */
 const RX0=22,RX1=27,HZ0=-20,HZ1=-14.5;

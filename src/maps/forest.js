@@ -13,7 +13,11 @@ import {freeAt,grassScatter,newMap,plantForest,post1} from './common.js';
 import {HS,INV} from '../systems/player.js';
 import {fireflies,glowPoints} from '../systems/nightfx.js';
 import {startBattle} from '../systems/monsters.js';
-import {bagOpen,hero,hud,monOpen,say} from '../main.js';
+import {hud} from '../ui/hud.js';
+import {say} from '../ui/dialog.js';
+import {bagOpen} from '../ui/bag.js';
+import {monOpen} from '../ui/monsters.js';
+import {hero} from '../core/hero.js';
 
 /* ================= PETA 3: PADANG HUTAN ASHENWOOD ================= */
 const POND={x:-6,z:-12,r:3.4};

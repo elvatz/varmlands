@@ -337,24 +337,25 @@ export function cmdIcon(k){const c=cv(12,12),g=c.getContext('2d'),R=RP(g);
   else if(k==='back'){R(1,5,10,2,'#e8e0d0');R(2,4,1,4,'#e8e0d0');R(3,3,1,6,'#e8e0d0');R(4,2,1,8,'#e8e0d0');}
   else{ell(g,6,6,4,4,'#e9cc7a');R(5,5,2,2,'#fff8d0');}
   return outline(c,'#1b1426');}
-export function battleBG(kind){const W=320,H=180,c=cv(W,H),g=c.getContext('2d'),R=RP(g);
-  if(kind==='cave'){for(let y=0;y<70;y++){g.fillStyle=mixs('#14121a','#3a3630',y/70);g.fillRect(0,y,W,1);}
-    texFill(g,0,0,W,70,['#1a1820','#24222a','#2e2a30','#3a3632'],9,14,(x,y)=>y/70*.6);
-    for(let i=0;i<22;i++){const x=hsh(i,1,5)*W,h=6+hsh(i,2,5)*22;for(let y=0;y<h;y++)R(x+y*.15,y,Math.max(1,4-y/h*4),1,'#2a2630');}
-    for(let i=0;i<9;i++){const x=hsh(i,3,5)*W,y=30+hsh(i,4,5)*30;R(x,y,2,4,'#7ad8f0');R(x+1,y-2,1,2,'#c8f4ff');}
-    texFill(g,0,64,W,H-64,['#3a3630','#4a453c','#5a5448','#6a6456','#7a7464'],7,22,(x,y,w,h)=>y/h*.3-.1);
-    for(let y=64;y<70;y++)for(let x=0;x<W;x++)if(bay(x,y)<(70-y)/7){g.fillStyle='rgba(10,8,14,.5)';g.fillRect(x,y,1,1);}
-    for(let i=0;i<14;i++){const x=hsh(i,6,5)*W,y=72+hsh(i,7,5)*(H-80);if(Math.hypot((x-160)/150,(y-110)/30)<.9)continue;ell(g,x,y,5+hsh(i,8,5)*6,3,'#5a5448');ell(g,x-1,y-1,3,1.6,'#7a7464');}
+/* battle backgrounds, painted at the battle canvas size (456×256 since the 70% battle view) */
+export function battleBG(kind,W=456,H=256){const c=cv(W,H),g=c.getContext('2d'),R=RP(g),hz=Math.round(H*.322),cy=Math.round(H*.61),rx=W*.47,ry=H*.167;
+  if(kind==='cave'){const top=Math.round(H*.39);for(let y=0;y<top;y++){g.fillStyle=mixs('#14121a','#3a3630',y/top);g.fillRect(0,y,W,1);}
+    texFill(g,0,0,W,top,['#1a1820','#24222a','#2e2a30','#3a3632'],9,14,(x,y)=>y/top*.6);
+    for(let i=0;i<32;i++){const x=hsh(i,1,5)*W,h=6+hsh(i,2,5)*26;for(let y=0;y<h;y++)R(Math.round(x+y*.15),y,Math.max(1,Math.round(4-y/h*4)),1,'#2a2630');}
+    for(let i=0;i<13;i++){const x=Math.round(hsh(i,3,5)*W),y=Math.round(top*.43+hsh(i,4,5)*top*.43);R(x,y,2,4,'#7ad8f0');R(x+1,y-2,1,2,'#c8f4ff');}
+    const fl=Math.round(H*.355);texFill(g,0,fl,W,H-fl,['#3a3630','#4a453c','#5a5448','#6a6456','#7a7464'],7,22,(x,y,w,h)=>y/h*.3-.1);
+    for(let y=fl;y<fl+6;y++)for(let x=0;x<W;x++)if(bay(x,y)<(fl+6-y)/7){g.fillStyle='rgba(10,8,14,.5)';g.fillRect(x,y,1,1);}
+    for(let i=0;i<20;i++){const x=hsh(i,6,5)*W,y=fl+8+hsh(i,7,5)*(H-fl-14);if(Math.hypot((x-W/2)/rx,(y-cy)/ry)<.9)continue;ell(g,x,y,5+hsh(i,8,5)*6,3,'#5a5448');ell(g,x-1,y-1,3,1.6,'#7a7464');}
     return c;}
-  for(let y=0;y<56;y++){const t=y/56;g.fillStyle=mixs('#5a9ad8','#cfe6ee',t);g.fillRect(0,y,W,1);}
-  const f=bgForest();g.drawImage(f,0,0,640,128,0,22,W*1.0,40);
-  const P=pineTex(31,0);for(const [x,s] of [[-8,.42],[34,.5],[70,.38],[118,.46],[160,.36],[204,.48],[250,.4],[292,.5]]){g.drawImage(P,x,62-P.height*s,P.width*s,P.height*s);}
-  texFill(g,0,58,W,H-58,['#3a6020','#466e24','#527c2a','#628c30','#749e3a','#88b048'],7,26,(x,y,w,h)=>y/h*.25-.1);
-  const im=g.getImageData(0,58,W,H-58),d=im.data,DI=['#83583a','#946844','#a87a50'].map(hex);
-  for(let y=0;y<H-58;y++)for(let x=0;x<W;x++){const e=Math.hypot((x-160)/150,(y-52)/30)+(vnoise(x*.12,y*.2,4)-.5)*.4;if(e<.72){const k=DI[Math.min(2,Math.floor(fbm(x*.1,y*.1,2)*3+bay(x,y)*.6))],i=(y*W+x)*4;d[i]=k[0];d[i+1]=k[1];d[i+2]=k[2];}}
-  g.putImageData(im,0,58);
-  for(let i=0;i<70;i++){const x=hsh(i,1,9)*W,y=62+hsh(i,2,9)*(H-66);if(Math.hypot((x-160)/150,(y-110)/30)<.8)continue;R(x,y,1,3,'#3a6a22');R(x+1,y+1,1,2,'#8cc650');R(x+2,y,1,3,'#4f8a2e');}
-  for(let y=58;y<64;y++)for(let x=0;x<W;x++)if(bay(x,y)<(64-y)/8){g.fillStyle='rgba(20,40,20,.45)';g.fillRect(x,y,1,1);}
+  for(let y=0;y<hz-2;y++){g.fillStyle=mixs('#5a9ad8','#cfe6ee',y/(hz-2));g.fillRect(0,y,W,1);}
+  const f=bgForest();g.drawImage(f,0,0,640,128,0,hz-36,W,40);
+  const P=pineTex(31,0);for(let i=0;i<12;i++){const x=-10+i*41+hsh(i,1,7)*10,s=.36+hsh(i,2,7)*.14;g.drawImage(P,Math.round(x),Math.round(hz+4-P.height*s),Math.round(P.width*s),Math.round(P.height*s));}
+  texFill(g,0,hz,W,H-hz,['#3a6020','#466e24','#527c2a','#628c30','#749e3a','#88b048'],7,26,(x,y,w,h)=>y/h*.25-.1);
+  const im=g.getImageData(0,hz,W,H-hz),d=im.data,DI=['#83583a','#946844','#a87a50'].map(hex);
+  for(let y=0;y<H-hz;y++)for(let x=0;x<W;x++){const e=Math.hypot((x-W/2)/rx,(y+hz-cy)/ry)+(vnoise(x*.12,y*.2,4)-.5)*.4;if(e<.72){const k=DI[Math.min(2,Math.floor(fbm(x*.1,y*.1,2)*3+bay(x,y)*.6))],i=(y*W+x)*4;d[i]=k[0];d[i+1]=k[1];d[i+2]=k[2];}}
+  g.putImageData(im,0,hz);
+  for(let i=0;i<100;i++){const x=Math.round(hsh(i,1,9)*W),y=Math.round(hz+4+hsh(i,2,9)*(H-hz-8));if(Math.hypot((x-W/2)/rx,(y-cy)/ry)<.8)continue;R(x,y,1,3,'#3a6a22');R(x+1,y+1,1,2,'#8cc650');R(x+2,y,1,3,'#4f8a2e');}
+  for(let y=hz;y<hz+6;y++)for(let x=0;x<W;x++)if(bay(x,y)<(hz+6-y)/8){g.fillStyle='rgba(20,40,20,.45)';g.fillRect(x,y,1,1);}
   return c;}
 const MEALIC={'Grilled Fish':['plate'],'Fisherman’s Stew':['bowl','#c87a4a'],'Golden Eel Bowl':['bowl','#e8b84a'],'Turnip Stew':['bowl','#e8dcc0'],'Tomato Soup':['bowl','#d8453a'],'Pumpkin Pie':['pie','#e8862a'],'Harvest Roast':['plate'],
   'Rye Roll':['bun','#8a5a30',3.5],'Pumpkin Bread':['bun','#d88a3a',4],'Tomato Focaccia':['bun','#e0b060',3,'#d83a2a'],'Sweet Turnip Bun':['bun','#f0d8a0',4,'#ffffff']};

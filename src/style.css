@@ -139,3 +139,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #mon .dc{display:flex;gap:8px;align-items:center;padding:6px;border:1px solid rgba(233,204,122,.25);background:rgba(255,255,255,.03)}
 #mon .dc img{width:48px;height:48px;image-rendering:pixelated;flex:none}#mon .dc b{display:block;font-size:16px}#mon .dc small{display:block;font-size:13px;opacity:.78;line-height:1.25}
 #mon .dc.r1 b{color:#9ad8ff}#mon .dc.r2 b{color:#d8a8ff}#mon .dc.r3 b{color:#ffd860}#mon .dc.unk b{color:#8a8aa0}
+
+/* 70% battle view: long command lists scroll in one column and never leave the box */
+#bcmd.scroll{max-height:9.2em;overflow-y:auto;scrollbar-width:thin}
+#bcmd li span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#bmenu{max-width:37%}

@@ -504,3 +504,9 @@ const BOSS_ART={
     R(16,38,4,3,'#ff3ad8');R(17,38,2,1,'#ffffff');for(let i=0;i<4;i++)R(4-i,46+i,2,1,'#e8fcff');
     for(let i=0;i<7;i++){const x=34+i*7,y=58-Math.sin((i/7)*Math.PI*1.6)*16;for(let k=0;k<6;k++)R(x-(k>>1),y-6-k,Math.max(1,3-(k>>1)),1,k<2?'#ffffff':'#d8c8ff');}
     return outline(c,'#1b1426');}};
+/* W7: expedition notice board (no text: pinned notes + a paw print) and egg icons */
+export function boardSpr(){const c=cv(30,34),g=c.getContext('2d'),R=RP(g);R(4,14,3,20,'#5a3a20');R(23,14,3,20,'#5a3a20');R(1,2,28,16,'#7a4e2a');R(2,3,26,14,'#9a6a3a');R(1,2,28,2,'#5a3a20');
+  R(4,5,7,8,'#f0e8d4');R(13,6,6,6,'#e8dcc0');R(21,5,5,7,'#f4ecd8');R(5,6,5,1,'#b8ac94');R(5,8,4,1,'#b8ac94');R(22,7,3,1,'#b8ac94');R(7,4,1,2,'#d83a2a');R(15,5,1,2,'#3a6ab0');R(23,4,1,2,'#4e8a32');
+  ell(g,16,10,1.6,1.4,'#7a4e2a');R(14,7,1,1,'#7a4e2a');R(16,6,1,1,'#7a4e2a');R(18,7,1,1,'#7a4e2a');return outline(c,'#1a1410');}
+const EGGC={water:'#7ab8e8',nature:'#7cb046',wind:'#c8e0f0',dark:'#6a4a8a',earth:'#a8906a',light:'#fff0a0',fire:'#e8662a'};
+export function eggIcon(el){const c=cv(16,16),g=c.getContext('2d'),R=RP(g);ell(g,8,9,5,6,'#f4ecd8');ell(g,7,7,2,2,'#ffffff');for(const [x,y] of [[6,11],[10,8],[9,13]])ell(g,x,y,1.4,1.1,EGGC[el]||'#c8a86a');return outline(c,'#1a1410');}

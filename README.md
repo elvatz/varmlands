@@ -5,7 +5,8 @@ Village, hero farm, Ashenwood forest, turn-based battles, monster taming, farm w
 choppable marked trees, Stone/Copper/Iron axe and hoe tiers, blacksmith forge,
 house upgrades up to two storeys, furniture you place yourself, kitchen cooking with buffs, special breads,
 fishing (rivers, pond, mountain lake), Greywind Pass and the 12-floor Old Mine with ore, pickaxe tiers and cave monsters,
-monster rarity, elements, affinity, evolution, three area bosses, Moonlit Hollow and a bestiary.
+monster rarity, elements, affinity, evolution, three area bosses, Moonlit Hollow and a bestiary,
+monster expeditions (Expedition Board on the farm) with loot and eggs.
 
 ## Run
 
@@ -28,7 +29,7 @@ npm run preview  # serve the build
 | `src/core/` | `state.js` (shared mutable state `GS`), `hero.js`, `dom.js`, `renderer.js`, `geom.js`, `sprites.js`, `particles.js`, `post.js`, `input.js` |
 | `src/art/` | `chars.js` (pixel characters `HERO`, `NPCK`, `charSet`), `art.js` (procedural painters: textures, monsters, icons, battle BG) |
 | `src/maps/` | `common.js` (map registry, collision, shared props), `buildings.js`, `village.js`, `farm.js`, `forest.js`, `mountain.js`, `hollow.js`, `interiors.js`, `index.js` (`buildMap` / `goMap`), `spots.js` (debug hashes) |
-| `src/systems/` | `player.js` (INV/HS/QUEST), `save.js`, `tools.js` (tiers), `trees.js` (marked trees), `smithy.js` (forge recipes), `house.js` (levels, furniture, kitchen, carpenter), `cooking.js` (meals, buffs, breads), `fishing.js` (fish, mini-game), `mining.js` (mine floors, rocks, lift), `wild.js` (wild monsters, bosses), `farming.js`, `time.js`, `hunger.js`, `nightfx.js`, `shops.js`, `monsters.js` (jobs + encounters), `quests.js`, `mill.js`, `audio.js`, `battle.js` |
+| `src/systems/` | `player.js` (INV/HS/QUEST), `save.js`, `tools.js` (tiers), `trees.js` (marked trees), `smithy.js` (forge recipes), `house.js` (levels, furniture, kitchen, carpenter), `cooking.js` (meals, buffs, breads), `fishing.js` (fish, mini-game), `mining.js` (mine floors, rocks, lift), `wild.js` (wild monsters, bosses), `expeditions.js` (board, teams, returns, eggs), `farming.js`, `time.js`, `hunger.js`, `nightfx.js`, `shops.js`, `monsters.js` (jobs + encounters), `quests.js`, `mill.js`, `audio.js`, `battle.js` |
 | `src/ui/` | `hud.js`, `dialog.js`, `bag.js`, `monsters.js` |
 | `docs/ROADMAP.md` | Content milestones W1–W8 |
 | `docs/DECISIONS.md` | Small design decisions taken while implementing |

@@ -8,6 +8,7 @@ import {INV} from '../systems/player.js';
 import {EVO_AFF,EVO_LV,WORK,canEvolve,evolve,feedFriend,foodCount,jobOf,setJob} from '../systems/monsters.js';
 import {hud,toast} from './hud.js';
 import {MONICON} from './bag.js';
+import {DEST} from '../systems/expeditions.js';
 
 export let monOpen=false;
 export function toggleMon(f){monOpen=f==null?!monOpen:f;$('mon').classList.toggle('show',monOpen);if(monOpen){renderMon();AudioSys.sfx('ui');}}
@@ -23,11 +24,12 @@ export function renderMon(){document.querySelectorAll('#monTabs button').forEach
     const p1=document.createElement('p');p1.textContent='Battle skill: '+M.skill.n+' · Favorite food: '+FOODN[M.food];d.appendChild(p1);
     if(M.evo){const pe=document.createElement('p');pe.textContent=canEvolve(m)?'Ready to evolve into '+MONS[M.evo].name+'!':'Evolves into '+MONS[M.evo].name+' at Lv'+EVO_LV+' with '+EVO_AFF+' affinity.';d.appendChild(pe);}
     const p2=document.createElement('p');p2.textContent=J?'Farm skill: '+J.name+' — '+J.desc+'. The more it works, the faster it levels up.':'Farm skill: none. A born fighter.';d.appendChild(p2);
-    const st=document.createElement('p');st.className='st';st.textContent=on?'Fighting at your side as partner.':m.job&&J?('Working on the farm: '+J.name+(w&&w.st==='idle'?' (waiting for work)':'')+' · done '+(m.done||0)+' tiles'):'Resting.';d.appendChild(st);
+    const st=document.createElement('p');st.className='st';st.textContent=m.away?'On an expedition to '+DEST[m.away.dest].name+' · back on the morning of Day '+m.away.back:on?'Fighting at your side as partner.':m.job&&J?('Working on the farm: '+J.name+(w&&w.st==='idle'?' (waiting for work)':'')+' · done '+(m.done||0)+' tiles'):'Resting.';d.appendChild(st);
     const row=document.createElement('div');row.className='row';const b1=document.createElement('button');b1.textContent=on?'Dismiss partner':'Make partner';if(on)b1.className='on';b1.onclick=()=>{if(on)INV.partner=-1;else{INV.partner=i;setJob(m,false);}AudioSys.sfx('ui');hud();renderMon();};row.appendChild(b1);
     if(J){const b2=document.createElement('button');b2.textContent=m.job?'Stop working':'Assign: '+J.name;if(m.job)b2.className='on';b2.onclick=()=>{if(m.job)setJob(m,false);else{if(INV.partner===i)INV.partner=-1;setJob(m,true);toast(m.name+' heads to the field for '+J.name.toLowerCase()+'.');}AudioSys.sfx('ui');hud();renderMon();};row.appendChild(b2);}
     const b3=document.createElement('button');b3.textContent=m.fedDay===GS.day?'Full today':'Give '+FOODN[M.food]+' ('+foodCount(M.food)+')';b3.disabled=m.fedDay===GS.day||!foodCount(M.food);b3.onclick=()=>{feedFriend(m);renderMon();};row.appendChild(b3);
     if(canEvolve(m)){const b4=document.createElement('button');b4.textContent='Evolve!';b4.className='on';b4.onclick=()=>{evolve(m);MONICON[m.type]=null;renderMon();};row.appendChild(b4);}
+    if(m.away)row.querySelectorAll('button').forEach(b=>b.disabled=true);
     d.appendChild(row);c.appendChild(d);B.appendChild(c);});}
 /* bestiary: every species, seen / tamed, with rarity, element, weakness, habitat */
 export const DEX=['mochi','jamoo','tanduk','lumoth','thornfox','aurelion','batto','pebble','crab','glimmer','magmole','mochi2','jamoo2','tanduk2','batto2','pebble2','crab2','thornback','rockjaw','wyrm'];

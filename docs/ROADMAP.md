@@ -39,7 +39,7 @@ Core loop: farm → food → energy → mine/expedition → materials → tools 
 - [x] Evolution, elements/weakness, affinity, bestiary.
 
 ## W7 – Monster expeditions
-- Send 1–3 monsters for 1–3 days; they return with materials, EXP, sometimes eggs.
+- [x] Send 1–3 monsters for 1–3 days; they return with materials, EXP, sometimes eggs (Expedition Board on the farm, 4 destinations, eggs hatch from the Bag).
 
 ## W8 – Living world
 - Seasons + seasonal crops, weather, villager friendship, daily quest board, festivals, main story, online features.

@@ -51,7 +51,7 @@ export function updWorkers(dt){const farm=MAPS.farm,vis=GS.M&&GS.M.id==='farm';
 export async function startBattle(c){if(GS.busy||Battle.active)return;GS.busy=true;hero.moving=false;const f=$('fade');f.querySelector('span').textContent='!';f.classList.add('on');AudioSys.sfx('encounter');await new Promise(r=>setTimeout(r,420));
   stopFishing();const T=GS.M.monPool||['mochi','jamoo','tanduk'],types=[c.kind];if(Math.random()<.5)types.push(T[Math.random()*T.length|0]);if((HS.lv>=3||GS.M.mine)&&Math.random()<.45)types.push(T[Math.random()*T.length|0]);
   if(c.boss)types.length=1;
-  const enemies=c.boss?[mkBoss(c.kind)]:types.map(t=>mkMon(t,GS.M.monLv?Math.max(1,GS.M.monLv-1+(Math.random()*3|0)):Math.max(1,Math.min(9,HS.lv-1+(Math.random()*2|0)))));const partner=INV.partner>=0?INV.mon[INV.partner]:null;
+  const enemies=c.boss?[mkBoss(c.kind)]:types.map(t=>mkMon(t,GS.M.monLv?Math.max(1,GS.M.monLv-1+(Math.random()*3|0)):Math.max(1,Math.min(9,HS.lv-1+(Math.random()*2|0)))));const partner=INV.partner>=0&&!INV.mon[INV.partner].away?INV.mon[INV.partner]:null;
   for(const m of enemies)dexMark(m.type,'seen');
   AudioSys.mode('battle');const pr=Battle.start({hero:HS,partner,enemies,items:INV.items,crops:INV.crop,fish:Object.keys(FISH),bg:GS.M.mine?'cave':'forest',bonus:bonus(),canCatch:n=>INV.mon.length+n<6});f.classList.remove('on');
   const r=await pr;AudioSys.mode('field');const msg=[];

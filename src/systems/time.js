@@ -21,13 +21,14 @@ import {finishBuilding,homeWake} from './house.js';
 import {buffLabel} from './cooking.js';
 import {buffActive} from './player.js';
 import {resetMine} from './mining.js';
+import {returnExpeditions} from './expeditions.js';
 
 export let night=0;
 export async function sleep(force){if(GS.busy)return;GS.busy=true;GS.talking=null;$('dlg').classList.remove('show');if(shopOpen)closeShop();toggleBag(false);toggleMon(false);const f=$('fade');f.querySelector('span').textContent=force?'Midnight… you collapse into sleep':'Zzz…';f.classList.add('on');AudioSys.sfx('sleep');await new Promise(r=>setTimeout(r,1300));
-  GS.day++;GS.tmin=360;GS.hunger=Math.max(20,GS.hunger-20);for(const w of WORK.values())w.count=0;HS.hp=HS.mhp;HS.mp=HS.mmp;for(const m of INV.mon){m.hp=m.mhp;m.mp=m.mmp;}let grown=0;for(let i=0;i<600;i++){if(FIELD.crop[i]&&FIELD.wet[i]&&FIELD.stage[i]<3){FIELD.stage[i]++;grown++;}FIELD.wet[i]=0;if(FIELD.till[i]&&!FIELD.crop[i])FIELD.till[i]=0;if(GS.fieldCanvas)repaintTile(i);updCrop(i);}const regrown=regrowTrees();const built=finishBuilding();resetMine();
+  GS.day++;GS.tmin=360;GS.hunger=Math.max(20,GS.hunger-20);for(const w of WORK.values())w.count=0;HS.hp=HS.mhp;HS.mp=HS.mmp;for(const m of INV.mon){m.hp=m.mhp;m.mp=m.mmp;}let grown=0;for(let i=0;i<600;i++){if(FIELD.crop[i]&&FIELD.wet[i]&&FIELD.stage[i]<3){FIELD.stage[i]++;grown++;}FIELD.wet[i]=0;if(FIELD.till[i]&&!FIELD.crop[i])FIELD.till[i]=0;if(GS.fieldCanvas)repaintTile(i);updCrop(i);}const regrown=regrowTrees();const built=finishBuilding();resetMine();const back=returnExpeditions();
   f.querySelector('span').textContent='Day '+GS.day;await new Promise(r=>setTimeout(r,900));GS.busy=false;
   const wake=homeWake();if(GS.M.id!=='in:home'||built)await goMap('in:home',wake,'down');else{hero.x=wake[0];hero.z=wake[1];hero.dir='down';f.classList.remove('on');}
-  saveGame();hud();toast((grown?grown+' crops grew overnight':'A bright morning. Don’t forget to water!')+(regrown?' · '+regrown+(regrown>1?' trees have':' tree has')+' grown back':''));if(built)setTimeout(()=>{toast(built);AudioSys.sfx('catch');},2400);}
+  saveGame();hud();toast((grown?grown+' crops grew overnight':'A bright morning. Don’t forget to water!')+(regrown?' · '+regrown+(regrown>1?' trees have':' tree has')+' grown back':''));if(built)setTimeout(()=>{toast(built);AudioSys.sfx('catch');},2400);if(back)setTimeout(()=>{toast(back);AudioSys.sfx('coin');},built?5200:2400);}
 const LKEY=[[6,[1,.8,.6],1.9,.8,[1,.9,.8]],[9,[1,.886,.72],2.6,.95,[1,1,1]],[15.5,[1,.886,.72],2.6,.95,[1,1,1]],[18,[1,.6,.34],1.9,.76,[1.06,.78,.6]],[19.8,[.46,.56,.9],.95,.6,[.42,.5,.82]],[24,[.4,.5,.88],.8,.55,[.34,.42,.76]]];
 function dayLight(){const h=GS.tmin/60;let i=0;while(i<LKEY.length-2&&h>LKEY[i+1][0])i++;const A=LKEY[i],B=LKEY[i+1],k=clampN((h-A[0])/(B[0]-A[0]),0,1),L=(a,b)=>a+(b-a)*k;
   GS.sun.color.setRGB(L(A[1][0],B[1][0]),L(A[1][1],B[1][1]),L(A[1][2],B[1][2]));GS.sun.intensity=L(A[2],B[2]);GS.hemi.intensity=L(A[3],B[3]);

@@ -41,6 +41,7 @@ import {initCooking} from './systems/cooking.js';
 import {buffActive} from './systems/player.js';
 import {fishKey,facingWater,updFishing} from './systems/fishing.js';
 import {MTN_ENTRY,initMining,nearRock,rockHint} from './systems/mining.js';
+import {initExpeditions} from './systems/expeditions.js';
 
 let leaves;
 
@@ -94,7 +95,7 @@ function frame(now){requestAnimationFrame(frame);if(Battle.active){GS.last=now;r
   fpsA=fpsA*.95+(1/dt)*.05;if((fpsT+=dt)>.5){fpsT=0;$('fps').textContent=Math.round(fpsA)+' fps · quality '+Math.max(0,4-qLow);}}
 
 /* ================= MULAI ================= */
-async function boot(){initHouse();initCooking();initMining();setLoad('Painting materials…',.04);await tick();baseMaterials();GS.BARREL_M=[STD(TX(barrelTex(),1,1)),COL('#5a3a1e'),COL('#6a4424')];GS.CRATE_M=STD(TX(crateTex(),1,1));
+async function boot(){initHouse();initCooking();initMining();initExpeditions();setLoad('Painting materials…',.04);await tick();baseMaterials();GS.BARREL_M=[STD(TX(barrelTex(),1,1)),COL('#5a3a1e'),COL('#6a4424')];GS.CRATE_M=STD(TX(crateTex(),1,1));
   buildBG();
   GS.hemi=new THREE.HemisphereLight('#c8d8f4','#5a4a30',.95);scene.add(GS.hemi);
   GS.sun=new THREE.DirectionalLight('#ffe2b8',2.6);GS.sun.castShadow=true;GS.sun.shadow.mapSize.set(2048,2048);const S=GS.sun.shadow.camera;S.left=-30;S.right=30;S.top=30;S.bottom=-30;S.near=1;S.far=140;

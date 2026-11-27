@@ -174,3 +174,35 @@ Small choices made while implementing, so nobody has to rediscover them.
 - **Code:** wild-monster behaviour (chasing, time windows, sparkles, legendaries, bosses) moved into `systems/wild.js`, shared by the forest, the Hollow and the mine.
 - **Save:** `dex` and `bosses` were added to `saveGame()` and `loadGame()`. Affinity, fed-today and evolved type are stored on each monster in `INV.mon`.
 - **Debug:** spots `#thornback`, `#hollow`. `window.__vil.wild()` lists the monsters on the current map; `fishSpot()`.
+
+## Battle view at ~70% (player feedback)
+- The battle canvas grew from 320×180 to 456×256 pixels. Sprites keep their pixel size, so the hero and monsters look about 30% smaller with more of the scene around them, and nothing is blurred.
+- Both battle backgrounds are now painted at 456×256 (`battleBG(kind, W, H)`), and unit positions were scaled by the same ratio.
+- Battle UI text is about 75% of its old size (`fontSize = width / 62`).
+- Command lists with more than 6 entries (e.g. Feed with many fish) use one scrolling column instead of two overflowing ones. Long labels end with "…", and the selected row scrolls into view.
+
+## W7 – Monster expeditions
+- **Expedition Board:** a notice board sprite (pinned notes and a paw print, no text) beside the farm's main path, between the house and the chicken coop. It opens the shared shop window with **Expeditions** and **Reports** tabs.
+- **Destinations** (1–3 monsters per team, 1–3 days):
+
+  | Destination | Days | Recommended power | Opens when | Finds | Eggs |
+  |---|---|---|---|---|---|
+  | Ashenwood Thicket | 1 | 14 | always | Wood, seeds, fish, bread | Mochi, Jamoo, Bunhorn |
+  | Greywind Ridge | 2 | 32 | the pass is open | Stone, Copper/Iron Ore, Ice Char | Cave Bat, Pebblet |
+  | Moonlit Hollow | 2 | 44 | Thornback is defeated | Wood, rarer fish | Lumoth, Thornfox |
+  | Old Mine Depths | 3 | 64 | Rockjaw is defeated | Iron/Silver/Gold Ore, Diamond | Snapclaw, Glimmerite |
+
+- **Power:** each monster's power is `level×2 + (ATK+DEF)/2`, and team power is the sum. The ratio r = team power ÷ recommended power scales the result:
+  - Loot chance is scaled by min(1, r) and quantity by r, clamped to 0.5–1.3.
+  - At r ≥ 1.5 there's a second roll on each loot entry.
+  - Egg chance is 15–20% × min(1, r).
+  - EXP is scaled by min(1.2, r), and each monster gets +4 affinity.
+  - Monsters never get hurt; a weak team (r < 0.7) comes back "exhausted" with little.
+  - The plan view shows team power vs. recommended power and an outlook (Excellent / Good / Risky / Too weak) before sending.
+- **Away monsters:**
+  - While away, a monster stores `m.away = {id, dest, back}` in `INV.mon`, so it's saved with no extra structure. It's taken off farm work and partner duty.
+  - Its Monster-window buttons are disabled and show "On an expedition to … · back on the morning of Day N".
+  - Battles ignore an away partner.
+- **Returns** happen in `sleep()` after the day changes, along with house building and the mine reset. A toast lists the loot and any level-ups. The last 8 reports are kept in `INV.expLog` and shown in the Reports tab.
+- **Eggs** are bag items named "<Monster> Egg". The Bag's **Hatch** button turns one into a Lv 1 monster with 30 affinity, marks it tamed in the bestiary, and respects the 6-monster limit. Hatching is instant; incubation can come later.
+- **Save:** `expLog` was added to `saveGame()` and `loadGame()`. Away state lives on each monster.

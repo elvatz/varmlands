@@ -13,7 +13,7 @@ export const SHOPS={item:{title:'Item Shop',buy:[['seed:lobak','Turnip Seeds','G
     sell:[['crop:lobak','Turnip',45],['crop:tomat','Tomato',70],['crop:labu','Pumpkin',95]]},
   bakery:{title:'Bakery',buy:[['trade:Flour:Honey Bread:3','Trade Flour → 3 Honey Bread','Bring flour from the mill.',0],['item:Honey Bread','Honey Bread','Fullness +45, HP +20.',15],['item:Rye Roll','Rye Roll','Fullness +25, HP +5. A cheap snack.',8]],sell:[],tabs:['buy','bake']},
   weapon:{title:'Blacksmith',buy:[['item:Iron Sword','Iron Sword','ATK +12',320],['item:Hunter’s Bow','Hunter’s Bow','ATK +9, ranged',280],['item:Wooden Shield','Wooden Shield','DEF +6',160],['item:Iron Helm','Iron Helm','DEF +4',210],['item:Woodcutter’s Axe','Woodcutter’s Axe','ATK +10, a heavy battle axe',260]],sell:[],tabs:['forge','buy']},
-  carpenter:{title:'Carpenter',tabs:['house','furniture']},kitchen:{title:'Kitchen',tabs:['cook']},lift:{title:'Mine Lift',tabs:['lift']}};
+  carpenter:{title:'Carpenter',tabs:['house','furniture']},kitchen:{title:'Kitchen',tabs:['cook']},lift:{title:'Mine Lift',tabs:['lift']},board:{title:'Expedition Board',tabs:['exped','reports']}};
 export let shopOpen=null,shopTab='buy';
 function invCount(key){const [t,n,o]=key.split(':');return t==='seed'?INV.seed[n]:t==='crop'?INV.crop[n]:t==='trade'?(INV.items[o]||0):(INV.items[n]||0);}
 /* Tabs: a shop lists its tab keys in `tabs` (default: buy, plus sell if it has a sell list).

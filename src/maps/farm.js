@@ -16,6 +16,9 @@ import {say} from '../ui/dialog.js';
 import {hero} from '../core/hero.js';
 import {plantMarkedTrees} from '../systems/trees.js';
 import {buildHomeExterior} from '../systems/house.js';
+import {boardSpr} from '../art/art.js';
+import {resetPlan} from '../systems/expeditions.js';
+import {openShop} from '../systems/shops.js';
 
 /* ================= PETA 2: RUMAH & LADANG ================= */
 const RX0=22,RX1=27,HZ0=-20,HZ1=-14.5;
@@ -69,6 +72,8 @@ export async function buildFarm(){
   [[-36.6,7.6],[-35.4,8.4],[-27.6,5.4],[-20.6,3.2],[-21.8,2.6]].forEach(([x,z])=>Mp.coll.push({cx:x,cz:z,r:.55}));
   [[-20.4,-.2],[-19.8,.5],[19,-13.8],[20.2,-13.5]].forEach(([x,z])=>barrel(Mp,x,z));crate(Mp,13.8,0,-13.9,.8,.2);crate(Mp,13.85,.8,-13.85,.62,-.1);
   sprites(sackSpr(),.75,.75,[{x:12.9,z:-13.4},{x:14.9,z:-13.4,s:.9},{x:18.2,z:-13.2}],{cast:1});
+  // W7: Expedition Board beside the main path, between the house and the chicken coop
+  sprites(boardSpr(),1.4,1.6,[{x:-17.2,z:-11.3}],{cast:1});Mp.coll.push({x0:-17.9,x1:-16.5,z0:-11.5,z1:-11.1});Mp.inter.push({x:-17.2,z:-10.3,r:1.5,label:'Expedition Board',act:()=>{resetPlan();openShop('board');}});
   sprites(mailboxSpr(),.6,1.1,[{x:-20.4,z:-13.1}],{cast:1});Mp.coll.push({cx:-20.4,cz:-13.1,r:.25});
   sprites(dummySpr(),.95,1.6,[{x:FB.x0+FB.w+1.2,z:FB.z0+4}],{cast:1});
   post1(signpostSpr('Willowmere Village','East →'),35,-10.9);post1(signpostSpr('Ashenwood Forest','← West'),-38,-10.9);Mp.coll.push({cx:-38,cz:-10.9,r:.25});

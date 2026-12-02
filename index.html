@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0d14">
+<meta name="apple-mobile-web-app-title" content="Aetherion">
+<link rel="manifest" href="/manifest.webmanifest">
 <title>Aetherion – Willowmere (HD-2D)</title>
 <link rel="icon" href="data:,">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
@@ -10,27 +16,31 @@
 </head>
 <body>
 <div id="app"></div>
-<div id="loading"><div class="b"><h1>AETHERION</h1><p id="ltxt">Preparing the village…</p><div class="bar"><i id="lbar"></i></div></div></div>
+<div id="title" class="load"><video id="tvid" muted playsinline preload="auto" poster="/title/title0.jpg" disablepictureinpicture><source src="/title/title.mp4" type="video/mp4"></video><canvas id="tmotes"></canvas><div class="veil"></div>
+  <nav id="tmenu"></nav><div id="tconf"><p>Start a new game? Your saved farm will be erased.</p><button id="tyes">Start over</button><button id="tno">Cancel</button></div>
+  <div id="loading"><p id="ltxt">Preparing the village…</p><div class="bar"><i id="lbar"></i></div></div><div id="tpress"></div></div>
 <div id="zone"><svg viewBox="0 0 64 76" fill="none" stroke="#e9cc7a" stroke-width="2"><path d="M32 3 L60 12 V36 C60 54 46 66 32 73 C18 66 4 54 4 36 V12 Z"/><path d="M32 60 C32 46 32 30 32 18 M32 30 C26 26 20 26 16 30 C22 34 28 33 32 30 M32 40 C38 36 44 36 48 40 C42 44 36 43 32 40 M32 22 C28 18 28 14 32 10 C36 14 36 18 32 22"/></svg>
   <div><small id="zs">Ashenwood Woodlands</small><b id="zb">Willowmere Village</b></div></div>
-<div id="stat"><b id="day">Day 1</b><b id="gold">500 G</b><span id="invL"></span><span id="hung"></span><button id="bagb">Bag (B)</button><button id="monb">Monster (N)</button></div>
+<div id="stat"><b id="day">Day 1</b><b id="gold">500 G</b><span id="invL"></span><span id="hung"></span><button id="bagb">Bag (B)</button><button id="monb">Monster (N)</button><button id="questb">Quests (J)</button></div>
 <div id="quest"><b>QUEST</b><span id="questT"></span></div>
-<div id="help"><b>CONTROLS</b><br>WASD/arrows move · Shift run · E talk/enter · Z/scroll zoom · M music · T tilt-shift · P effects · K shadows.<br>B bag · N monsters · H hide help.<br>Farm: 1 hand · 2 hoe · 3 watering can · 4–6 seeds · 7 axe · 8 pickaxe · 9 fishing rod · Space/F use.<br>Chop trees with a red ribbon for Wood; the Blacksmith upgrades tools.<br>Wendel the carpenter (hill, north-west) builds house upgrades, a kitchen and furniture.<br>Hero's Home: west path across the bridge. Monster forest: west of home.</div>
-<div id="hud"><h2>Camera</h2><div id="zoom"><button data-z="0.5">0.5x</button><button data-z="1">1x</button><button data-z="2" class="on">2x</button></div>
-  <button id="tiltb">Tilt-shift: ON</button><button id="sndb" style="width:100%;margin-top:4px">Music & sound: ON</button><button id="resetb" style="width:100%;margin-top:4px;font-size:13px">New game</button><div id="fps">– fps</div></div>
+<div id="help"><b>CONTROLS</b><br>WASD/arrows move · Shift walk/run (Settings) · E act (talk / enter / pick) · Z/scroll zoom · M mute · Esc settings.<br>B bag · N monsters · J quests · H hide help.<br>Farm: 1 hand · 2 hoe · 3 watering can · 4–6 seeds · 7 grass seeds · 8 axe · 9 pickaxe · 0 fishing rod · - sickle · Space/F use.<br>Chop trees with a red ribbon for Wood; the Blacksmith upgrades tools.<br>Wendel the carpenter (hill, north-west) builds house upgrades, a kitchen and furniture.<br>Hero's Home: west path across the bridge. Monster forest: west of home.</div>
+<div id="hud"><button id="setb"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Settings</span></button><div id="fps">– fps</div></div>
 <div id="hint">E · Talk</div>
-<div id="dlg"><div id="dname"></div><div id="dtext"></div><small>E / tap to continue</small></div>
-<div id="pad"><span></span><button data-v="0,-1" aria-label="up">▲</button><span></span><button data-v="-1,0" aria-label="left">◀</button><span></span><button data-v="1,0" aria-label="right">▶</button><span></span><button data-v="0,1" aria-label="down">▼</button><span></span></div>
-<div id="acts"><button id="btnUse">Use</button><button id="btnE">E</button><button id="btnRun">Run</button></div>
-<div id="bar"><button><i>1</i><img alt="Hand"><em></em></button><button><i>2</i><img alt="Hoe"><em></em></button><button><i>3</i><img alt="Watering can"><em></em></button><button><i>4</i><img alt="Turnip seeds"><em></em></button><button><i>5</i><img alt="Tomato seeds"><em></em></button><button><i>6</i><img alt="Pumpkin seeds"><em></em></button><button><i>7</i><img alt="Axe"><em></em></button><button><i>8</i><img alt="Pickaxe"><em></em></button><button><i>9</i><img alt="Fishing rod"><em></em></button><span id="toolN"></span></div>
+<div id="dlg"><div id="dname"></div><div id="dtext"></div><div id="dopt"></div><small>E / tap to continue</small></div>
+<div id="joy"><div id="joyB"><i id="joyK"></i></div></div>
+<div id="acts"><button id="btnUse">Use</button><button id="btnE">Act</button></div>
+<div id="bar"><button><i>1</i><img alt="Hand"><em></em></button><button><i>2</i><img alt="Hoe"><em></em></button><button><i>3</i><img alt="Watering can"><em></em></button><button><i>4</i><img alt="Seeds"><em></em></button><button><i>5</i><img alt="Seeds"><em></em></button><button><i>6</i><img alt="Seeds"><em></em></button><button><i>7</i><img alt="Grass seeds"><em></em></button><button><i>8</i><img alt="Axe"><em></em></button><button><i>9</i><img alt="Pickaxe"><em></em></button><button><i>0</i><img alt="Fishing rod"><em></em></button><button><i>-</i><img alt="Sickle"><em></em></button><span id="toolN"></span></div>
 <div id="fish"><b id="fishT"></b><div id="fishBar"><i id="fishZone"></i><s id="fishMark"></s></div><div id="fishProg"><i></i></div><small id="fishH"></small></div>
 <div id="toast"></div>
 <div id="fade"><span></span></div>
 <div id="mon"><div class="box"><header><b>Monster Friends</b><button id="monX" style="padding:4px 12px">Close</button></header><div class="tabs" id="monTabs"><button data-t="friends" class="on">Friends</button><button data-t="dex">Bestiary</button></div><div id="monB"></div></div></div>
-<div id="mill"><div class="box"><header><b>Watermill</b><button id="millX" style="padding:4px 12px">Leave</button></header><p id="millT"></p><div id="millbar"><i></i></div><button id="millGo" style="padding:8px 18px">Grind 1 wheat sack</button><p style="font-size:15px;opacity:.75">The waterwheel turns the millstone. One sack of wheat becomes one bag of flour. Trade flour for bread at the village Bakery.</p></div></div>
+<div id="mill"><div class="box"><header><b>Watermill</b><button id="millX" style="padding:4px 12px">Leave</button></header><p id="millT"></p><div id="millbar"><i></i></div><button id="millGo" style="padding:8px 18px">Grind 1 wheat sack</button> <button id="millFeed" style="padding:8px 18px">Wheat → 1 Chicken Feed</button> <button id="millCorn" style="padding:8px 18px">Corn → 2 Chicken Feed</button><p style="font-size:15px;opacity:.75">The waterwheel turns the millstone. One sack of wheat becomes one bag of flour. Trade flour for bread at the village Bakery.</p></div></div>
 <div id="bag"><div class="box"><header><b>Bag</b><button id="bagX" style="padding:4px 12px">Close</button></header><div id="bagB"></div></div></div>
 <div id="battle"><div id="bstage"><canvas id="bcv" width="456" height="256"></canvas><div id="bnums"></div><div id="bmsg"></div><div id="bwin"></div><div id="bmenu"><div id="bhead"><img id="bface" alt=""><p id="bttl"></p></div><ul id="bcmd"></ul></div></div></div>
 <div id="shop"><div class="box"><header><span id="shopT">Shop</span><span id="shopG">0 G</span></header><div class="tabs" id="shopTabs"></div><ul id="shopL"></ul><footer>Esc / E to close. <button id="shopX" style="float:right;padding:4px 12px">Close</button></footer></div></div>
+<div id="fs"><b>AETHERION</b><span>Tap anywhere to play in fullscreen</span></div>
+<div id="ios"><b>AETHERION</b><span>iPhone browsers cannot go fullscreen.<br>For the full-screen game: tap <u>Share</u> (square with arrow) → <u>Add to Home Screen</u>, then open Aetherion from your home screen.</span><button id="iosX">Continue in browser</button></div>
+<div id="rot"><svg viewBox="0 0 64 64" fill="none" stroke="#e9cc7a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="6" width="24" height="42" rx="4"/><path d="M30 42h4"/><path d="M12 56c10 6 28 6 40 0M48 50l4 6-7 2"/></svg><b>Please rotate your device</b><span>Aetherion is played in landscape.</span></div>
 <script>
 setTimeout(function(){if(!window.__ok){var t=document.getElementById('ltxt');if(t&&/Preparing/.test(t.textContent))t.textContent='Still loading… if this stays, run "npm install" and check the browser console.';}},20000);
 </script>

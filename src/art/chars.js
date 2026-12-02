@@ -25,7 +25,7 @@ export function mirror(c){const m=cv(c.width,c.height),g=m.getContext('2d');g.tr
 
 
 /* ---------------- seni piksel: karakter ---------------- */
-function paintChar(dir,walk,p,K){
+export function paintChar(dir,walk,p,K,raw){
   const c=cv(32,50),g=c.getContext('2d'),R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
   const O='#1d1626',S=K.S,S2=K.S2,H=K.H,H2=K.H2,H3=K.H3,T=K.T,T2=K.T2,T3=K.T3,C=K.C,C2=K.C2,C3=K.C3,
     BELT=K.BELT||'#5a3a22',GOLD='#f2c84b',P=K.P,P2=K.P2,B=K.B||'#6b4526',B2=K.B2||'#432a17',IR=K.IR||'#2b4fa8',SK=K.SK||T,SK2=K.SK2||T2;
@@ -94,7 +94,7 @@ function paintChar(dir,walk,p,K){
     if(K.beard){R(8,18+by,7,5,K.BC||H);R(10,23+by,4,2,K.BC2||H2);}
     if(K.hood){R(9,3+by,16,9,C);R(16,8+by,10,15,C);R(21,6+by,5,17,C2);R(10,3+by,5,1,C3);}
   }
-  return outline(c,O);
+  return raw?c:outline(c,O);
 }
 export function charSet(K){const S={};for(const d of ['down','up','left']){S[d]={idle:[0,1].map(p=>paintChar(d,false,p,K)),walk:[0,1,2,3].map(p=>paintChar(d,true,p,K))};}
   S.right={idle:S.left.idle.map(mirror),walk:S.left.walk.map(mirror)};return S;}

@@ -1,4 +1,5 @@
 /* Instanced billboard sprites, characters and wandering critters. */
+import {occludeInstances} from './occlude.js';
 import * as THREE from 'three';
 import {GS} from './state.js';
 import {TX,U,camera} from './renderer.js';
@@ -27,6 +28,7 @@ export function sprites(canvas,w,h,list,o){o=o||{};let tex=TEXCACHE.get(canvas);
   if(!list.length){M.makeScale(0,0,0);im.setMatrixAt(0,M);}
   im.instanceMatrix.needsUpdate=true;im.castShadow=!!o.cast;im.receiveShadow=true;
   if(o.cast){const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:tex,alphaTest:.5,side:THREE.DoubleSide});if(o.sway)swayPatch(dm,h,o.sway,'d'+canvas.width+o.sway);im.customDepthMaterial=dm;}
+  if(h>=3.2&&list.length&&!o.noOcc)occludeInstances(im,list,w,h);
   im.frustumCulled=false;GS.ROOT.add(im);return im;}
 
 /* ================= KARAKTER & HEWAN ================= */
@@ -37,14 +39,14 @@ export function mkChar(set,x,z,o,parent){const frames={};for(const d of ['down',
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.55),new THREE.MeshBasicMaterial({map:SHADOW_TEX,transparent:true,depthWrite:false,opacity:.55}));sh.rotation.x=-Math.PI/2;
   (parent||GS.ROOT).add(m);(parent||GS.ROOT).add(sh);
   return Object.assign({frames,mat,m,sh,x,z,y:0,dir:'down',moving:false,t:Math.random()*9,home:[x,z],tx:x,tz:z,wait:1+Math.random()*3},o||{});}
-export function setFrame(c){const set=c.frames[c.dir]||c.frames.down,arr=c.moving?set.walk:set.idle,f=c.moving?Math.floor(c.t*(c.run?11:8))%4:Math.floor(c.t*1.6)%2;const tex=arr[f];
-  if(c.mat.map!==tex){c.mat.map=tex;c.m.customDepthMaterial.map=tex;}c.m.position.set(c.x,c.y+.02,c.z);c.m.quaternion.copy(camera.quaternion);c.sh.position.set(c.x,c.y+.03,c.z+.05);}
+export function setFrame(c){const set=c.frames[c.dir]||c.frames.down,run=c.moving&&c.run&&set.run,arr=run?set.run:c.moving?set.walk:set.idle,f=run?Math.floor(c.t*14)%8:c.moving?Math.floor(c.t*8)%4:Math.floor(c.t*1.6)%2;const tex=arr[f];
+  if(c.mat.map!==tex){const was=c.mat.map;c.mat.map=tex;c.m.customDepthMaterial.map=tex;if(!was){c.mat.needsUpdate=true;c.m.customDepthMaterial.needsUpdate=true;}}   /* a material first drawn without a map must recompile */c.m.position.set(c.x,c.y+.02,c.z);c.m.quaternion.copy(camera.quaternion);c.sh.position.set(c.x,c.y+.03,c.z+.05);}
 export function mkCritter(M,canv,w,h,x,z,b,o){const tex=canv.map(c=>TX(c,null,null,{nomip:1}));const geo=new THREE.PlaneGeometry(w,h);geo.translate(0,h/2,0);
   const mat=new THREE.MeshLambertMaterial({map:tex[0],alphaTest:.5,side:THREE.DoubleSide});const m=new THREE.Mesh(geo,mat);m.castShadow=true;
   m.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:tex[0],alphaTest:.5,side:THREE.DoubleSide});GS.ROOT.add(m);
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(w*.9,w*.4),new THREE.MeshBasicMaterial({map:SHADOW_TEX,transparent:true,depthWrite:false,opacity:.5}));sh.rotation.x=-Math.PI/2;GS.ROOT.add(sh);
   const c=Object.assign({m,sh,mat,tex,x,z,b,tx:x,tz:z,wait:Math.random()*3,face:1,t:Math.random()*5,moving:false,sp:o&&o.sp||.7,graze:0},o||{});M.critters.push(c);return c;}
-export function updCritter(c,dt){c.t+=dt;if(c.moving){const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);if(d<.05){c.moving=false;c.wait=1+Math.random()*4;}else{const s=Math.min(d,c.sp*dt);c.x+=dx/d*s;c.z+=dz/d*s;if(Math.abs(dx)>.02)c.face=(dx>0?-1:1)*(c.faceR?-1:1);}}
+export function updCritter(c,dt){c.t+=dt;if(c.moving){const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);if(d<.05){c.moving=false;c.wait=1+Math.random()*4;}else{const s=Math.min(d,c.sp*dt),nx=c.x+dx/d*s,nz=c.z+dz/d*s;if(c.ok&&!c.ok(nx,nz)){c.moving=false;c.wait=.4+Math.random();}else{c.x=nx;c.z=nz;}if(Math.abs(dx)>.02)c.face=(dx>0?-1:1)*(c.faceR?-1:1);}}
   else if((c.wait-=dt)<0){c.tx=c.b[0]+Math.random()*(c.b[1]-c.b[0]);c.tz=c.b[2]+Math.random()*(c.b[3]-c.b[2]);c.moving=true;}
   const f=c.moving?(Math.floor(c.t*(c.hop?8:3))%2):(Math.sin(c.t*.7+c.x)>.2?1:0),tx=c.tex[f];if(c.mat.map!==tx){c.mat.map=tx;c.m.customDepthMaterial.map=tx;}
-  const hop=c.hop&&c.moving?Math.abs(Math.sin(c.t*14))*.06:0;c.m.position.set(c.x,hop,c.z);c.m.quaternion.copy(camera.quaternion);c.m.scale.x=c.face;c.sh.position.set(c.x,.03,c.z);}
+  const hop=c.hop&&c.moving?Math.abs(Math.sin(c.t*14))*.06:0;const gy=c.gy||0;c.m.position.set(c.x,gy+hop,c.z);c.m.quaternion.copy(camera.quaternion);c.m.scale.x=c.face;c.sh.position.set(c.x,gy+.03,c.z);}

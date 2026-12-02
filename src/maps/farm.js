@@ -1,4 +1,6 @@
 /* Map 2: Hero home & farm. */
+import {farmBuildings} from '../systems/livestock.js';
+import {ALL_CROPS} from '../core/crops.js';
 import * as THREE from 'three';
 import {GS} from '../core/state.js';
 import {cv,mulberry} from '../art/chars.js';
@@ -10,7 +12,9 @@ import {MAT_DARKW,MAT_STONE,MAT_WOOD,add,box,groundPiece,paintGround,pathInfo,pl
 import {mkCritter,sprites,updCritter} from '../core/sprites.js';
 import {barrel,bench,crate,fence,freeAt,grassScatter,newMap,plantForest,post1,postsMesh,smokeSystem,waterWheel} from './common.js';
 import {FRONT_LOG,buildHouse} from './buildings.js';
-import {FB,FIELD,cropMeshes,updCrop} from '../systems/farming.js';
+import {FB,FIELD,cropMeshes,updCrop,updWeed} from '../systems/farming.js';
+import {openKit} from '../systems/story.js';
+import {INV as INV_} from '../systems/player.js';
 import {fireflies,glowPoints} from '../systems/nightfx.js';
 import {say} from '../ui/dialog.js';
 import {hero} from '../core/hero.js';
@@ -23,7 +27,7 @@ import {openShop} from '../systems/shops.js';
 /* ================= PETA 2: RUMAH & LADANG ================= */
 const RX0=22,RX1=27,HZ0=-20,HZ1=-14.5;
 export async function buildFarm(){
-  const Mp=newMap('farm',{fishSpot:'river',waterY:-.72,bounds:[-45,43,-27,21],cam:[-28,30,-22,14],edgeZ:-50,zone:['Willowmere Outskirts','Home & Farm']});
+  const Mp=newMap('farm',{fishSpot:'river',waterY:-.72,bounds:[-45,43,-27,21],cam:[-28,30,-22,14],edgeZ:-50,zone:['Willowmere Outskirts','Old Farm']});
   const BZ=-9;
   Mp.gh=(x,z)=>{if(x>RX0-.05&&x<RX1+.05){if(Math.abs(z-BZ)<1.05)return .08;return -9;}if(x>RX1-.05&&z>HZ0-.05&&z<HZ1+.05)return -9;return 0;};
   Mp.waterD=(x,z)=>Math.min(Math.max(0,x<RX0?RX0-x:x>RX1?x-RX1:0),x>RX1?Math.max(0,z<HZ0?HZ0-z:z>HZ1?z-HZ1:0):99);
@@ -31,8 +35,6 @@ export async function buildFarm(){
   const HOUSES=[
     {in:'home',x:-24,z:-17,w:5,d:4,h:3.1,rh:2,ridge:'z',roof:'gold',front:FRONT_LOG({lowerH:3.1,mid:0,posts:[0,5],wins:[{u:3.7,y:.8,w:.9,h:.85,box:1,warm:1}],doors:[{u:1.5,w:1,h:1.9,col:'#9c4a78'}]}),
       side:FRONT_LOG({lowerH:3.1,mid:0,posts:[0,4],wins:[{u:2,y:.9,w:.8,h:.75}]}),gable:{win:1},chim:[1.2,1.1]},
-    {in:'barn',x:-32,z:1.5,w:7.4,d:6,h:3.6,rh:2.6,ridge:'z',roof:'slate',barn:{door:2.6}},
-    {in:'coop',x:-10,z:-18.5,w:3.4,d:2.6,h:2.1,rh:1.3,ridge:'x',roof:'red',front:FRONT_LOG({lowerH:2.1,mid:0,posts:[0,3.4],wins:[],doors:[{u:1.7,w:.7,h:1.1,col:'#7a5030'}]}),side:FRONT_LOG({lowerH:2.1,mid:0,posts:[0,2.6]}),gable:{}},
     {in:'mill',x:18.2,z:-17,w:6.2,d:5,h:4.2,rh:2.4,ridge:'x',roof:'gold',front:{lower:'stone',lowerH:2.3,mid:2.35,posts:[0,3.1,4.65,6.2],braces:1,wins:[{u:4.6,y:2.8,w:.9,h:.85},{u:4.6,y:.7,w:.9,h:.9}],doors:[{u:1.8,w:1.3,h:2.05,col:'#6a4426',arch:1}]},
       side:{lower:'stone',lowerH:2.3,mid:2.35,posts:[0,2.5,5],braces:1,wins:[{u:2.5,y:.8,w:.8,h:.8}]},gable:{win:1},chim:[-2,-.8]},
   ];
@@ -66,7 +68,7 @@ export async function buildFarm(){
   fence(Mp,POSTS,PAD[0],PAD[2],PAD[0],PAD[3]);fence(Mp,POSTS,PAD[0],PAD[3],PAD[1],PAD[3]);fence(Mp,POSTS,PAD[1],PAD[3],PAD[1],PAD[2]);fence(Mp,POSTS,PAD[0],PAD[2],-35.8,PAD[2]);fence(Mp,POSTS,-28.2,PAD[2],PAD[1],PAD[2]);
   const YARD=[-13,-6.8,-16.6,-12.6];fence(Mp,POSTS,YARD[0],YARD[3],YARD[1],YARD[3]);fence(Mp,POSTS,YARD[0],YARD[2],YARD[0],YARD[3]);fence(Mp,POSTS,YARD[1],YARD[2],YARD[1],YARD[3]);
   fence(Mp,POSTS,FB.x0-1,FB.z0+FB.h+.6,FB.x0+FB.w+1,FB.z0+FB.h+.6);fence(Mp,POSTS,FB.x0-1,FB.z0+2,FB.x0-1,FB.z0+FB.h+.6);
-  fence(Mp,POSTS,-20,-14.4,-20,-12);fence(Mp,POSTS,-28.6,-14.4,-28.6,-12);postsMesh(POSTS);
+  fence(Mp,POSTS,-20,-14.4,-20,-12);fence(Mp,POSTS,-28.6,-14.4,-28.6,-12);farmBuildings(Mp,buildHouse,fence,POSTS,FRONT_LOG);postsMesh(POSTS);
   const trough=new THREE.Mesh(new THREE.BoxGeometry(2.2,.5,.7),MAT_WOOD);trough.position.set(-26,.25,14.6);add(trough);const tw2=new THREE.Mesh(new THREE.BoxGeometry(2,.05,.5),COL('#3a6a8a'));tw2.position.set(-26,.48,14.6);add(tw2,false);Mp.coll.push({x0:-27.1,x1:-24.9,z0:14.2,z1:15});
   const hay=sprites(haySpr(),1.6,1.1,[{x:-36.6,z:7.6},{x:-35.4,z:8.4,s:.9},{x:-27.6,z:5.4,s:.95},{x:-20.6,z:3.2},{x:-21.8,z:2.6,s:.85}],{cast:1});
   [[-36.6,7.6],[-35.4,8.4],[-27.6,5.4],[-20.6,3.2],[-21.8,2.6]].forEach(([x,z])=>Mp.coll.push({cx:x,cz:z,r:.55}));
@@ -89,7 +91,16 @@ export async function buildFarm(){
   GS.fieldTex=TX(GS.fieldCanvas);const fp=new THREE.Mesh(new THREE.PlaneGeometry(FB.w,FB.h),STD(GS.fieldTex));fp.rotation.x=-Math.PI/2;fp.position.set(FB.x0+FB.w/2,.06,FB.z0+FB.h/2);fp.material.polygonOffset=true;fp.material.polygonOffsetFactor=-2;fp.material.polygonOffsetUnits=-4;add(fp,false);
   const bord=new THREE.Mesh(new THREE.BoxGeometry(FB.w+.3,.1,FB.h+.3),COL('#5a3a22'));bord.position.set(FB.x0+FB.w/2,-.035,FB.z0+FB.h/2);add(bord,false);
   const holder=[];for(let i=0;i<600;i++)holder.push({x:FB.x0+(i%FB.w)+.5,z:FB.z0+Math.floor(i/FB.w)+.62,s:0});
-  for(const t of ['lobak','tomat','labu'])for(const st of [1,2,3]){const key=t+st,h=st===3&&t==='tomat'?1.25:st===3?1.05:st===2?.85:.6;cropMeshes[key]=sprites(cropSpr(t,st),h*.8,h,holder,{sway:.06});}
+  for(const t of ALL_CROPS)for(const st of [1,2,3]){const key=t+st,h=st===3&&(t==='tomat'||t==='jagung')?1.25:st===3?1.05:st===2?.85:.6;cropMeshes[key]=sprites(cropSpr(t,st),h*.8,h,holder,{sway:.06});}
+  /* weeds of the long-abandoned farm (new game) */
+  {const c=cv(16,16),g=c.getContext('2d'),P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
+    for(const [x,h,col] of [[2,9,'#3e6a22'],[4,12,'#4e7e2a'],[6,8,'#5a8c30'],[7,14,'#3e6a22'],[9,10,'#6a9c38'],[11,13,'#4e7e2a'],[13,9,'#5a8c30'],[5,6,'#7aac44'],[10,7,'#7aac44']]){P(x,16-h,1,h,col);P(x+1,16-h+2,1,h-2,'#2e5418');}
+    P(3,5,2,2,'#f0d040');P(12,4,2,2,'#f4f0e0');P(8,1,1,2,'#8a7a40');P(1,14,14,2,'#2e4a18');
+    GS.weedMesh=sprites(c,.95,.95,holder,{sway:.1});for(const i of INV_.weeds||[])updWeed(i);}
+  /* the supply box beside the front door: the hero arrived with nothing */
+  /* (only until it has been emptied: the house has its own storage chest) */
+  if(INV_.kit===false){const x=-27.4,z=-12.3,g=new THREE.Group(),r0=GS.ROOT;Mp.group.add(g);GS.ROOT=g;box(1.1,.6,.7,GS.CRATE_M,x,.3,z);box(1.16,.1,.76,MAT_DARKW,x,.63,z);GS.ROOT=r0;
+    const coll={cx:x,cz:z,r:.55},inter={x,z:z+.9,r:1.3,label:'Open the supply box',act:openKit};Mp.coll.push(coll);Mp.inter.push(inter);Mp.kitBox={g,coll,inter};}
   {const c=cv(16,16),g=c.getContext('2d');g.fillStyle='#fff6c0';g.fillRect(0,0,16,1);g.fillRect(0,15,16,1);g.fillRect(0,0,1,16);g.fillRect(15,0,1,16);g.fillStyle='rgba(255,246,192,.25)';g.fillRect(1,1,14,14);
     GS.cursor=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:TX(c,null,null,{nomip:1}),transparent:true,depthWrite:false}));GS.cursor.rotation.x=-Math.PI/2;GS.cursor.visible=false;GS.ROOT.add(GS.cursor);}
   // pohon
@@ -115,11 +126,9 @@ export async function buildFarm(){
   grassScatter(Mp,-44,44,-26,20,2000,(x,z)=>(x>RX0-.3&&x<RX1+.3)||inBr(x,z,.3)||pathInfo(P,x,z).d<.15||fieldArea(x,z,.2),R);
   smokeSystem(Mp);
   // hewan
-  const cowF=[cowSpr(0),cowSpr(1)],chF=[chickenSpr(0),chickenSpr(1)];
-  for(const [x,z] of [[-36,10],[-30,13.5],[-26,9]])mkCritter(Mp,cowF,2.3,1.63,x,z,[PAD[0]+1.6,PAD[1]-1.6,PAD[2]+1.2,PAD[3]-1],{sp:.45,kind:'cow'});
-  for(let i=0;i<6;i++)mkCritter(Mp,chF,.62,.62,YARD[0]+1+Math.random()*4,YARD[2]+1+Math.random()*2,[YARD[0]+.5,YARD[1]-.5,YARD[2]+.4,YARD[3]-.4],{sp:1.1,hop:1,kind:'chick'});
+  // W9: no animals outside; they live in the coop and barn you build
   // interaksi
-  Mp.inter.push({x:-20.4,z:-12.6,r:1.2,label:'Check mailbox',act:()=>say('Mailbox',['"Welcome to your new home! The 30×20 field out front is ready to be worked. — Chief Oswin"','Tip: 1 hand · 2 hoe · 3 watering can · 4–6 seeds · 7 axe. Space/F to use a tool.'])});
+  Mp.inter.push({x:-20.4,z:-12.6,r:1.2,label:'Check mailbox',act:()=>say('Mailbox',['"Welcome to your new home! The 30×20 field out front is ready to be worked. — Chief Oswin"','Tip: 1 hand · 2 hoe · 3 watering can · 4–7 seeds · 8 axe · 9 pickaxe · 0 rod · - sickle. Space/F to use a tool.'])});
   Mp.inter.push({x:35,z:-10.6,r:1.4,label:'Read sign',act:()=>say('Signpost',['East: Willowmere Village — Item Shop & Blacksmith.'])});
   Mp.anim=(dt,T)=>{wt.offset.y+=dt*.07;wtB.offset.x-=dt*.07;wheel.rotation.z-=dt*.6;for(const c of Mp.critters)updCritter(c,dt);};
   Mp.monF={};for(const t in MONS)Mp.monF[t]=[monSpr(t,0),monSpr(t,1)].map(c=>TX(c,null,null,{nomip:1}));

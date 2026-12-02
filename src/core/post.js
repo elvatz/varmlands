@@ -28,18 +28,25 @@ const TiltShader={uniforms:{tDiffuse:{value:null},dir:{value:new THREE.Vector2(1
   fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 dir,res;uniform float focus,band,amount;varying vec2 vUv;
   void main(){float d=abs(vUv.y-focus);float k=smoothstep(band,band+.32,d)*amount;if(k<.05){gl_FragColor=texture2D(tDiffuse,vUv);return;}
     vec4 s=vec4(0.);float tot=0.;for(int i=-3;i<=3;i++){float w=exp(-float(i*i)/5.);s+=texture2D(tDiffuse,vUv+dir*float(i)*k*1.5/res)*w;tot+=w;}gl_FragColor=s/tot;}`};
-const GradeShader={uniforms:{tDiffuse:{value:null},uT:{value:0},uAsp:{value:1},uRay:{value:1}},
+const GradeShader={uniforms:{tDiffuse:{value:null},uT:{value:0},uAsp:{value:1},uRay:{value:1},uSat:{value:1.12},uLift:{value:0}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform sampler2D tDiffuse;uniform float uT,uAsp,uRay;varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float uT,uAsp,uRay,uSat,uLift;varying vec2 vUv;
   void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;vec2 p=vec2(vUv.x*uAsp,vUv.y);float a=p.x*.82+p.y*.57;float ray=0.;
     for(int i=0;i<4;i++){float fi=float(i);float w=.035+.02*fi;float x=fract(a*.9+fi*.29+sin(uT*.07+fi)*.015);ray+=smoothstep(w,0.,abs(x-.5))*(.5+.5*sin(uT*.4+fi*2.));}
     float mask=smoothstep(.15,1.,vUv.y)*smoothstep(1.4,.2,vUv.x*uAsp*.6+(1.-vUv.y));c+=vec3(1.,.9,.7)*ray*mask*.05*uRay;
-    c*=vec3(1.05,1.,.93);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.12);vec2 q=vUv-.5;q.x*=uAsp*.75;c*=clamp(1.-dot(q,q)*.75,0.,1.);gl_FragColor=vec4(c,1.);}`};
+    c*=vec3(1.05,1.,.93);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,uSat);c=c*(1.-uLift)+uLift*.5*(c+vec3(l));vec2 q=vUv-.5;q.x*=uAsp*.75;c*=clamp(1.-dot(q,q)*.75,0.,1.);gl_FragColor=vec4(c,1.);}`};
 export let composer,tiltH,tiltV,grade,bloom;
 export function buildPost(){composer=new EffectComposer(renderer);composer.setPixelRatio(GS.DPR);composer.setSize(innerWidth,innerHeight);
   composer.addPass(new RenderPass(bgScene,bgCam));const rp=new RenderPass(scene,camera);rp.clear=false;composer.addPass(rp);
   tiltH=new ShaderPass(TiltShader);tiltV=new ShaderPass(TiltShader);tiltV.uniforms.dir.value.set(0,1);composer.addPass(tiltH);composer.addPass(tiltV);
-  bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.32,.55,.9);composer.addPass(bloom);grade=new ShaderPass(GradeShader);composer.addPass(grade);composer.addPass(new OutputPass());onResize();}
+  bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.32,.55,.9);composer.addPass(bloom);grade=new ShaderPass(GradeShader);composer.addPass(grade);composer.addPass(new OutputPass());onResize();applyLookMode();}
 export function onResize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
   if(composer){composer.setSize(w,h);for(const p of [tiltH,tiltV])p.uniforms.res.value.set(w*GS.DPR,h*GS.DPR);grade.uniforms.uAsp.value=w/h;}if(BGU)BGU.uAsp.value=w/h;}
 addEventListener('resize',onResize);
+
+/* W9-A: Look mode — Crisp / Soft / Softer (localStorage 'aetherion-look', default Soft) */
+export const LOOKS_PP={crisp:{name:'Crisp',bloom:.12,radius:.35,thr:.96,sat:1.06,lift:0,tilt:.55},soft:{name:'Soft',bloom:.32,radius:.55,thr:.9,sat:1.12,lift:0,tilt:1},softer:{name:'Softer',bloom:.58,radius:.85,thr:.78,sat:1.05,lift:.12,tilt:1.35}};
+export let lookMode=(()=>{try{return LOOKS_PP[localStorage.getItem('aetherion-look')]?localStorage.getItem('aetherion-look'):'soft';}catch(e){return'soft';}})();
+export function applyLookMode(){const L=LOOKS_PP[lookMode];if(bloom){bloom.strength=L.bloom;bloom.radius=L.radius;bloom.threshold=L.thr;}if(grade){grade.uniforms.uSat.value=L.sat;grade.uniforms.uLift.value=L.lift;}GS.lookTilt=L.tilt;}
+export function setLookMode(k){if(!LOOKS_PP[k])return;lookMode=k;try{localStorage.setItem('aetherion-look',k);}catch(e){}applyLookMode();}
+export function cycleLookMode(){const K=Object.keys(LOOKS_PP);lookMode=K[(K.indexOf(lookMode)+1)%K.length];try{localStorage.setItem('aetherion-look',lookMode);}catch(e){}applyLookMode();return LOOKS_PP[lookMode].name;}

@@ -1,4 +1,5 @@
 /* Geometry helpers, shared materials and the painted ground (12 px per world unit). */
+import {seasonize} from './season.js';
 import * as THREE from 'three';
 import {GS} from './state.js';
 import {cv,hex} from '../art/chars.js';
@@ -38,6 +39,6 @@ export function paintGround(G,P){const W=G.w*G.ppu,H=G.h*G.ppu,c=cv(W,H),g=c.get
       let ao=1;for(const a of AO){const dx=Math.max(a[0]-x,0,x-a[1]),dz=Math.max(a[2]-z,0,z-a[3]);if(dx>.5||dz>.5)continue;const dd=Math.hypot(dx,dz);if(dd<.5&&(!a[5]||a[5](z)))ao=Math.min(ao,.6+.4*dd/.5);}
       if(P.shade)ao*=P.shade(x,z);
       d[i]=col[0]*ao;d[i+1]=col[1]*ao;d[i+2]=col[2]*ao;d[i+3]=255;}}
-  g.putImageData(im,0,0);return c;}
+  g.putImageData(im,0,0);return seasonize(c,'ground');}
 export function groundPiece(G,mat,x0,x1,z0,z1,y){const g=new THREE.PlaneGeometry(x1-x0,z1-z0);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,y,(z0+z1)/2);
   const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)-G.x)/G.w,1-(p.getZ(i)-G.z)/G.h);add(new THREE.Mesh(g,mat),false);}

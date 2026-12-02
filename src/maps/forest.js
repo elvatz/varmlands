@@ -1,4 +1,7 @@
 /* Map 3: Ashenwood Glade (wild monsters). */
+import {mkChar} from '../core/sprites.js';
+import {NPCK,charSet} from '../art/chars.js';
+import {HOLIDAY,inWin,weekday} from '../systems/schedule.js';
 import * as THREE from 'three';
 import {GS} from '../core/state.js';
 import {mulberry} from '../art/chars.js';
@@ -45,7 +48,7 @@ export async function buildForest(){
   for(const [x,z,h] of [[-27,-5.4,2.2],[-35,-4.6,1.3],[-34,.6,2.8],[-27.4,.8,.9]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.42,.46,h,10),MAT_STONE);c.position.set(x,h/2,z);add(c);Mp.coll.push({cx:x,cz:z,r:.6});}
   const logM=STD(TX(stumpTex(),2,1));for(const [x,z,r,l] of [[12,5,.4,3.2],[-14,-8,-.6,2.8],[24,-9,1.2,3]]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.42,.46,l,10),logM);m.rotation.z=Math.PI/2;m.rotation.y=r;m.position.set(x,.42,z);add(m);Mp.coll.push({cx:x,cz:z,r:1});}
   for(const [x,z] of [[4,6],[-20,8],[18,9],[-10,-3.5],[30,-6]]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.5,.6,.55,10),logM);m.position.set(x,.27,z);add(m);Mp.coll.push({cx:x,cz:z,r:.6});}
-  post1(signpostSpr('Hero’s Home','East →'),36,-1.9);Mp.coll.push({cx:36,cz:-1.9,r:.25});
+  post1(signpostSpr('Old Farm','East →'),36,-1.9);Mp.coll.push({cx:36,cz:-1.9,r:.25});
   Mp.inter.push({x:36,z:-1.6,r:1.4,label:'Read sign',act:()=>say('Warning Sign',['Ashenwood Glade — wild monsters roam here!','Mochi loves Turnips, Jamoo loves Tomatoes, Bunhorn loves Pumpkins.','In battle choose "Feed" to tame them. The Guardian Stone to the west restores your strength.','Beyond the ruins in the far west sleeps Thornback, the bramble boar. Rare monsters roam the hollow it guards.'])});
   const R=mulberry(123),pines=[[],[],[]],plant=(x,z,s,k)=>pines[k].push({x,z,y:0,s,flip:R()<.5});
   const free=(x,z,r)=>freeAt(x,z,r)&&pathInfo(P,x,z).d>r*.6&&Math.hypot(x-POND.x,z-POND.z)>POND.r+1.2;
@@ -58,8 +61,8 @@ export async function buildForest(){
   const oaks=[];for(const [x,z,s] of [[22,7,1],[-22,-12,1.05],[8,-13,.9],[-12,12,.95],[32,10,.9]]){oaks.push({x,z,s});Mp.coll.push({cx:x,cz:z,r:.45});Mp.trees.push([x,z]);}sprites(oakTex(9),5.6,6.35,oaks,{cast:1,sway:.18});
   // W2: marked trees — Birch (Stone axe), Oak (Copper), Ironwood (Iron)
   plantMarkedTrees(Mp,[['birch',14,4.5],['birch',26,4],['birch',-2,7.5],['birch',20,-12],['oak',-16,6],['oak',4,-11],['oak',27,-12],['oak',-26,7.5],['ironwood',-22,-15],['ironwood',-30,-12],['ironwood',-14,-16],['ironwood',34,-14]],(x,z)=>free(x,z,1.3));
-  const bushes=[[],[]];for(let i=0;i<110;i++){const x=-38+R()*80,z=-22+R()*38;if(!free(x,z,.6))continue;bushes[i%2].push({x,z,s:.7+R()*.6,flip:R()<.5});}bushes.forEach((B,k)=>sprites(bushTex(3+k),1.6,1.05,B,{sway:.04}));
-  const mush=[];for(let i=0;i<46;i++){const x=-36+R()*76,z=-20+R()*34;if(!free(x,z,.4))continue;mush.push({x,z,s:.7+R()*.5,flip:R()<.5});}sprites(mushSpr(),.6,.52,mush,{});
+  const bushes=[[],[]];for(let i=0;i<110;i++){const x=-38+R()*80,z=-22+R()*38;if(!free(x,z,.6))continue;bushes[i%2].push({x,z,s:.7+R()*.6,flip:R()<.5});}Mp.shadeP=bushes.flat().map(b=>[b.x,b.z]);bushes.forEach((B,k)=>sprites(bushTex(3+k),1.6,1.05,B,{sway:.04}));
+  const mush=[];for(let i=0;i<46;i++){const x=-36+R()*76,z=-20+R()*34;if(!free(x,z,.4))continue;mush.push({x,z,s:.7+R()*.5,flip:R()<.5});}sprites(mushSpr(),.6,.52,mush,{});for(const m of mush)Mp.shadeP.push([m.x,m.z]);
   grassScatter(Mp,-40,44,-24,18,2600,(x,z)=>pathInfo(P,x,z).d<.15||Math.hypot(x-POND.x,z-POND.z)<POND.r+.5,R);
   // monster liar
   const B=[-34,38,-19,13];
@@ -71,5 +74,6 @@ export async function buildForest(){
   Mp.anim=(dt,T)=>{wt.offset.x+=dt*.01;wt.offset.y=Math.sin(T*.5)*.03;crystal.rotation.y+=dt*1.2;crystal.position.y=4.5+Math.sin(T*2)*.12;
     wildMonsters(Mp,dt,T,B);};
   Mp.lampPos=[[SX,4.3,SZ,.5],[30,1.5,-2],[10,1.5,-4.6],[-12,1.5,3.6]];sprites(lampSpr(),.5,1.85,[{x:30,z:-2},{x:10,z:-4.6},{x:-12,z:3.6}],{cast:1});for(const q of [[30,-2],[10,-4.6],[-12,3.6]])Mp.coll.push({cx:q[0],cz:q[1],r:.18});glowPoints(Mp);fireflies(Mp,90,-36,40,-20,14);
+  {const c=mkChar(charSet(NPCK.baker),26,-1.6,{kind:'baker',wander:2.2,vid:'hilda',pet:'jamoo2',name:'Hilda',lines:[],when:()=>weekday()===HOLIDAY.hilda&&inWin(9,17)});Mp.npcs.push(c);}
   Mp.exit=()=>hero.x>40.2?['farm',[-42.5,-9],'right']:hero.x<-37.7&&Math.abs(hero.z+1.4)<2.6&&INV.bosses.thornback?['hollow',[22.4,0],'left']:null;
   return Mp;}

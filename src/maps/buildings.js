@@ -1,4 +1,8 @@
 /* Timber / stone houses with gabled roofs. */
+import {occludeBuilding} from '../core/occlude.js';
+import {doorLocked} from '../systems/schedule.js';
+import {say} from '../ui/dialog.js';
+import {PAINT} from '../core/season.js';
 import * as THREE from 'three';
 import {GS} from '../core/state.js';
 import {ell} from '../art/chars.js';
@@ -9,7 +13,7 @@ import {INTS} from './interiors.js';
 import {goMap} from './index.js';
 
 /* ================= BANGUNAN ================= */
-const ROOFT={};const roofMat=k=>ROOFT[k]||(ROOFT[k]=roofTex(k,7));
+const ROOFT={};const roofMat=k0=>{const k=k0+(PAINT.on?PAINT.s:1);return ROOFT[k]||(ROOFT[k]=roofTex(k0,7));};
 export function buildHouse(M,h,seed){const grp=new THREE.Group();grp.position.set(h.x,h.y||0,h.z);GS.ROOT.add(grp);
   const put=(m,cast)=>{m.castShadow=cast!==false;m.receiveShadow=true;grp.add(m);return m;};
   put(new THREE.Mesh(new THREE.BoxGeometry(h.w+.3,.32,h.d+.3),MAT_STONE)).position.y=.16;
@@ -48,6 +52,7 @@ export function buildHouse(M,h,seed){const grp=new THREE.Group();grp.position.se
     const cr=put(new THREE.Mesh(new THREE.BoxGeometry(.08,.6,.08),fm));cr.position.set(0,tb+th2+3.3,tz);const cr2=put(new THREE.Mesh(new THREE.BoxGeometry(.36,.08,.08),fm));cr2.position.set(0,tb+th2+3.38,tz);}
   if(h.sign)M.signs.push({x:h.x+(h.signX!=null?h.signX:h.w/2-.3),z:h.z+h.d/2+.55,y:(h.y||0)+2.5,icon:h.sign,s:h.signS||1});
   M.coll.push({x0:h.x-h.w/2-.15,x1:h.x+h.w/2+.15,z0:h.z-h.d/2-.15,z1:h.z+h.d/2+.15});
-  if(h.in){const I=INTS[h.in],dx=I.out[1][0],dz=I.out[1][1];M.inter.push({x:dx,z:dz-.3,r:1.25,label:'Enter '+I.name,act:()=>goMap('in:'+h.in,[0,I.d/2-1.3],'up')});}
+  occludeBuilding(M,grp);
+  if(h.in){const I=INTS[h.in],dx=I.out[1][0],dz=I.out[1][1];M.inter.push({x:dx,z:dz-.3,r:1.25,label:'Enter '+I.name,act:()=>{const L=doorLocked(h.in);if(L){say('Door',[L]);return;}goMap('in:'+h.in,[0,I.d/2-1.3],'up');}});}
   return grp;}
 export const FRONT_LOG=(o)=>Object.assign({lower:'logs',lowerH:2.2,mid:2.25,braces:1},o);

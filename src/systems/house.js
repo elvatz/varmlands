@@ -1,6 +1,8 @@
 /* W3 – The hero's house: levels, the kitchen and furniture.
    Wendel the carpenter (north-west hill of the village) sells it all. House work happens overnight.
    Saved in INV.house, INV.furn (furniture in storage) and INV.decor (placed furniture: {id,map,x,z}). */
+import {calendarTex,openCal} from '../ui/calendar.js';
+import {openKitchen} from '../ui/kitchen.js';
 import * as THREE from 'three';
 import {GS} from '../core/state.js';
 import {clothTex,paintingTex,plankTile} from '../art/art.js';
@@ -107,6 +109,8 @@ export const homeWake=()=>{const D=INTS.home;return[-D.w/2+2.4,-D.d/2+2.1];};
 export function applyHouseSize(){const H=HOUSE_LV[INV.house.lv];Object.assign(INTS.home,{w:H.w,d:H.d,wins:H.wins});}
 function buildHome(k,Mp){const W=Mp.W,L=Mp.L,bx=-W/2+1,bz=-L/2+1.6;
   k.bed(bx,bz,'#3a6ad0');Mp.inter.push({x:bx+1,z:bz+.2,r:1.3,label:'Sleep (next day)',act:()=>sleep()});
+  // W8: wall calendar right of the bed
+  {const cxp=bx+1.75,m=new THREE.Mesh(new THREE.PlaneGeometry(.62,.74),new THREE.MeshLambertMaterial({map:TX(calendarTex(),null,null,{nomip:1})}));m.position.set(cxp,1.75,-L/2+.02);GS.ROOT.add(m);Mp.inter.push({x:cxp+.1,z:-L/2+.95,r:1.05,label:'Read the calendar',act:()=>openCal()});}
   k.fireplace(.2);
   const cx=W/2-.8,cz=L/2-1.6;k.chest(cx,cz);Mp.inter.push({x:cx,z:cz+.6,r:1.1,label:'Open chest',act:()=>toggleBag(true)});
   if(INV.house.lv>=2&&INV.house.kitchen)kitchen(k,Mp,W/2-1.7);
@@ -116,7 +120,7 @@ function kitchen(k,Mp,x){const BW=-Mp.L/2;
   k.box(1.1,.95,.8,MAT_BRICK,x+.75,.475,BW+.42);k.box(1.16,.08,.86,COL('#3a3a44'),x+.75,.99,BW+.42,false);k.box(.8,1.7,.5,MAT_BRICK,x+.75,2.55,BW+.25,false);k.fire(x+.75,.42,BW+.84,.45);
   const pot=new THREE.Mesh(new THREE.CylinderGeometry(.24,.2,.3,12),COL('#2a2a32'));pot.position.set(x+.75,1.18,BW+.42);add(pot);
   k.box(1.5,.95,.8,MAT_WOOD,x-.6,.475,BW+.42);k.box(1.6,.08,.9,COL('#b8844a'),x-.6,.99,BW+.42,false);k.icons(['Turnip','Tomato','Pumpkin'],x-1.1,.5,1.06,BW+.5);
-  Mp.inter.push({x,z:BW+1.4,r:1.5,label:'Cook',act:()=>openShop('kitchen')});}
+  Mp.inter.push({x,z:BW+1.4,r:1.5,label:'Cook',act:()=>openKitchen()});}
 const STX=W=>-W/2+.75;
 function stairs(k,Mp){const x=STX(Mp.W),z0=Mp.L/2-1.4;for(let i=0;i<8;i++){const h=.3*(i+1);k.box(.9,h,.4,MAT_WOOD,x,h/2,z0-i*.4,false);}
   Mp.coll.push({x0:x-.45,x1:x+.5,z0:z0-3,z1:z0+.2});

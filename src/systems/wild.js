@@ -20,9 +20,9 @@ export function spawnWild(Mp,t,x,z,B,extra){const M=MONS[t];
   return mkCritter(Mp,frames(t),1.6,1.6,x,z,[Math.max(B[0],x-5),Math.min(B[1],x+5),Math.max(B[2],z-4),Math.min(B[3],z+4)],
     Object.assign({kind:t,hop:1,faceR:1,home:[x,z],base:.8,chase:1.3+(M.spd||5)*.09,cool:2,rar:M.rar||0,sparkT:0},extra||{}));}
 /* a boss: big, still, blocks the way until beaten */
-export function spawnBoss(Mp,t,x,z){if(INV.bosses[t])return null;const c=mkCritter(Mp,frames(t),3.2,3.2,x,z,[x,x,z,z],{kind:t,boss:1,faceR:1,sp:0});
-  c.coll={cx:x,cz:z,r:1.3};Mp.coll.push(c.coll);
-  Mp.inter.push({x,z,r:2.9,label:'Challenge '+MONS[t].name+' (boss)',boss:t,act:()=>startBoss(c)});return c;}
+export function spawnBoss(Mp,t,x,z,size){if(INV.bosses[t])return null;size=size||3.2;const c=mkCritter(Mp,frames(t),size,size,x,z,[x,x,z,z],{kind:t,boss:1,faceR:1,sp:0});
+  c.coll={cx:x,cz:z,r:size*.4};Mp.coll.push(c.coll);
+  Mp.inter.push({x,z,r:size*.9,label:'Challenge '+MONS[t].name+' (boss)',boss:t,act:()=>startBoss(c)});return c;}
 const hourNow=()=>(GS.tmin/60)%24;
 export function wildMonsters(Mp,dt,T,B){const hr=hourNow();
   for(const c of Mp.critters){

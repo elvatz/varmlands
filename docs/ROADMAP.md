@@ -1,4 +1,4 @@
-# Roadmap – Willowmere content (W1–W8)
+# Roadmap – Willowmere content (W1–W10)
 
 Core loop: farm → food → energy → mine/expedition → materials → tools & weapons → new areas → new monsters → more automated farm.
 
@@ -42,27 +42,22 @@ Core loop: farm → food → energy → mine/expedition → materials → tools 
 - [x] Send 1–3 monsters for 1–3 days; they return with materials, EXP, sometimes eggs (Expedition Board on the farm, 4 destinations, eggs hatch from the Bag).
 
 ## W8 – Living world
-- Seasons + seasonal crops, weather, villager friendship, daily quest board, festivals, main story, online features.
+- [x] Villager friendship: daily chat, secret favourite gifts, hearts, presents, schedules.
+- [x] Wild plants by habitat on every outdoor map; plant log.
+- [x] Cooking session: recipes, methods, spices, timing steps, quality and failure.
+- [x] Calendar + four seasons (seasonal visuals, seasonal crops, a festival each season, years).
+- [x] Villager pets; Crystal Lake on mine floor 12; fishing levels; tabbed Bag.
+- [ ] Weather, daily quest board, main story / cinematic events.
+- Seasons + seasonal crops, weather, villager friendship, daily quest board, festivals, main story, have Event triggered with more cinematic story.
 
 ## W9
-Additional work on top of what you have already done. Keep following CLAUDE.md. Do these
-as separate phases in this order; after each one run the game, check the console is
-clean, commit, and add the new rules to CLAUDE.md and docs/ROADMAP.md. Add every new
-persistent field to save/load. Do not rewrite systems that already work.
+- [x] A Look mode · [x] B Character creation (chibi body + colours; the chibi pack has fixed hair/eye shapes) · [x] C Livestock + Rosa's ranch + growth
+Additional work on top of what you have already done. Keep following CLAUDE.md. 
 
 A – "Look" mode (soft visuals)
 Add a "Look" button in the Camera panel cycling Crisp / Soft / Softer, stored in
 localStorage key `aetherion-look`, default Soft. Apply after post-processing is built and
-after every map build.
-- Grade shader: new uniform uSoft (0 or 1). Saturation mix(1.12, 0.97, uSoft);
-  c = mix(c, c*0.9 + vec3(0.024,0.021,0.026), uSoft); c = mix(c, c*vec3(1.03,1.0,1.02),
-  uSoft); vignette strength mix(0.75, 0.35, uSoft).
-- Bloom: crisp strength 0.32 / radius 0.55 / threshold 0.9; soft 0.5 / 1.0 / 0.72.
-- Tone mapping exposure: crisp 0.96, soft 1.03. Sun shadow.radius: crisp 1, soft 3.5.
-- In dayLight(), when soft: sun.intensity *= 0.8, hemi.intensity *= 1.22.
-- Fog: crisp near dist+14 / far dist+120; soft near dist+8 / far dist+100.
-- Softer = Soft plus magFilter LinearFilter on all pixel textures (keep a list of the
-  textures created with NearestFilter and switch them; back to Nearest otherwise).
+after every map build
 
 B – Character creation
 - New game starts with a creation screen (same UI style as the other windows): Name
@@ -93,33 +88,10 @@ C – Livestock
 - Affection per animal (pet + feed daily) raises product quality: normal / large / golden.
 - Monster jobs: "Feeder" (fills troughs) and "Collector" (collects eggs).
 - Eggs and milk are sellable and kept as ingredients for later cooking.
-
-D – Multiplayer (requires accounts + server saves in PostgreSQL; build block E first if
-that does not exist yet)
-- WebSocket server (`ws`) in server/, authenticated by the session cookie. One room per
-  shared map and one room per player farm.
-- Shared maps: village (and its interiors) and forest. Players in the same room see each
-  other with their own appearance, name tag, walking animation and facing; interpolate
-  positions; about 10 updates per second. Text chat with a bubble above the head.
-- Private maps: each player has their own farm and home. Walking west from the village
-  always leads to your own farm. Field, animals, buildings and worker monsters there are
-  loaded from the owner's save on the server.
-- Friends: send / accept / remove friend requests (table friendships). Friends list
-  window shows who is online and a "Visit farm" button. Only accepted friends may enter
-  another player's farm, checked on the server. Visitors can walk around and look, and may
-  water crops; they cannot harvest, take items, use the bed or change anything else.
-- Battles stay solo: a player in battle shows an "in battle" marker to others. Forest
-  monsters are per player. Each player keeps their own clock, hunger and forced sleep.
-- Server validates anything that changes another player's data.
-- Test with two browsers: both see each other in village and forest, chat works, a
-  non-friend cannot enter a farm, a friend can visit and sees the real farm state.
-- Character creation (B) runs after first login for online accounts.
-
-## W10
-Addition to C – Livestock (rancher NPC and baby animals). This replaces the "livestock
+ Livestock (rancher NPC and baby animals). This replaces the "livestock
 trader NPC" from C.
 
-Rancher's ranch (east side of the village)
+- Rancher's ranch (east side of the village)
 - Add a ranch on the right/east edge of the village: a rancher NPC with their own barn
   and coop, a fenced pasture with several adult cows and calves, and a chicken yard with
   hens and chicks wandering (2D pixel sprites, simple idle/wander/peck animation, cow and
@@ -144,3 +116,24 @@ Growth
 - Animal info panel (interact with the animal): name, stage, days until adult, affection
   hearts, fed today yes/no, rename.
 - Save stage, fed-day counter, affection and name per animal.
+
+## W10 – Multiplayer (requires accounts + server saves in PostgreSQL; build block E first if that does not exist yet)
+- WebSocket server (`ws`) in server/, authenticated by the session cookie. One room per
+  shared map and one room per player farm.
+- Shared maps: village (and its interiors) and forest. Players in the same room see each
+  other with their own appearance, name tag, walking animation and facing; interpolate
+  positions; about 10 updates per second. Text chat with a bubble above the head.
+- Private maps: each player has their own farm and home. Walking west from the village
+  always leads to your own farm. Field, animals, buildings and worker monsters there are
+  loaded from the owner's save on the server.
+- Friends: send / accept / remove friend requests (table friendships). Friends list
+  window shows who is online and a "Visit farm" button. Only accepted friends may enter
+  another player's farm, checked on the server. Visitors can walk around and look, and may
+  water crops; they cannot harvest, take items, use the bed or change anything else.
+- Battles stay solo: a player in battle shows an "in battle" marker to others. Forest
+  monsters are per player. Each player keeps their own clock, hunger and forced sleep.
+- Server validates anything that changes another player's data.
+- Test with two browsers: both see each other in village and forest, chat works, a
+  non-friend cannot enter a farm, a friend can visit and sees the real farm state.
+- Character creation (B) runs after first login for online accounts.
+

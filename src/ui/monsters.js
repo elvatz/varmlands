@@ -32,7 +32,7 @@ export function renderMon(){document.querySelectorAll('#monTabs button').forEach
     if(m.away)row.querySelectorAll('button').forEach(b=>b.disabled=true);
     d.appendChild(row);c.appendChild(d);B.appendChild(c);});}
 /* bestiary: every species, seen / tamed, with rarity, element, weakness, habitat */
-export const DEX=['mochi','jamoo','tanduk','lumoth','thornfox','aurelion','batto','pebble','crab','glimmer','magmole','mochi2','jamoo2','tanduk2','batto2','pebble2','crab2','thornback','rockjaw','wyrm'];
+export const DEX=['mochi','jamoo','tanduk','lumoth','thornfox','aurelion','batto','pebble','crab','glimmer','magmole','mochi2','jamoo2','tanduk2','batto2','pebble2','crab2','sentinel','tidecoil','wraith','thornback','rockjaw','wyrm','kraken'];
 const SIL={};
 function silhouette(t){if(SIL[t])return SIL[t];const c=monSpr(t,0),g=c.getContext('2d');g.globalCompositeOperation='source-in';g.fillStyle='#2a2a3a';g.fillRect(0,0,c.width,c.height);return SIL[t]=c.toDataURL();}
 function renderDex(B){const seen=DEX.filter(t=>INV.dex[t]&&INV.dex[t].seen).length,tamed=DEX.filter(t=>INV.dex[t]&&INV.dex[t].tamed).length;

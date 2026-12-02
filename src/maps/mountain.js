@@ -21,7 +21,7 @@ export async function buildMountain(){
   const Mp=newMap('mountain',{bounds:[-34,34,CLIFF+.8,15],cam:[-22,22,-19,10],edgeZ:-60,zone:['Northern Mountains','Greywind Pass'],fishSpot:'lake',waterY:.05});
   Mp.gh=(x,z)=>Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r-.2?-9:0;Mp.waterD=(x,z)=>Math.max(0,Math.hypot(x-LAKE.x,z-LAKE.z)-LAKE.r)*1.4;
   GS.M=Mp;GS.ROOT=Mp.group;scene.add(Mp.group);
-  const P={paths:[{p:[[0,17],[0,9],[-2,2],[-1,-6],[0,-14],[0,-21]],w:1.1},{p:[[-1,-4],[7,-6],[11,-7.4]],w:.7}],plazas:[{x:0,z:-20.5,r:3,cob:2.2}],tint:()=>-.4,
+  const P={paths:[{p:[[0,17],[0,9],[-2,2],[-1,-6],[0,-14],[0,-21]],w:1.1},{p:[[-1,-4],[7,-6],[11,-7.4]],w:.7},{p:[[-1.6,3],[10,3.4],[22,4],[38,4]],w:.85}],plazas:[{x:0,z:-20.5,r:3,cob:2.2}],tint:()=>-.4,
     shade:(x,z)=>{let a=1;if(z<CLIFF+1.2)a*=.7+.3*Math.max(0,z-CLIFF)/1.2;const d=Math.hypot(x-LAKE.x,z-LAKE.z)-LAKE.r;if(d<.8&&d>-1)a*=.7+.3*Math.max(0,d)/.8;return a;}};
   setLoad('Painting the mountain slopes…',.15);await tick();
   const G={x:-46,z:-34,w:92,h:54,ppu:12};groundPiece(G,STD(TX(paintGround(G,P))),G.x,G.x+G.w,G.z,G.z+G.h,0);
@@ -40,6 +40,7 @@ export async function buildMountain(){
   // the lift beside the mouth
   {const lx=-4.4,lz=CLIFF+1.2;for(const s of [-1,1])for(const t of [-1,1])box(.14,3,.14,MAT_DARKW,lx+s*.75,1.5,lz+t*.55);box(1.8,.14,1.4,MAT_DARKW,lx,3,lz);box(.06,3,1.1,COL('#8a8f9a'),lx,1.5,lz-.6,{nocast:1});
     Mp.coll.push({x0:lx-.8,x1:lx+.8,z0:lz-.6,z1:lz+.6});Mp.inter.push({x:lx,z:lz+1.3,r:1.3,label:'Use the mine lift',act:()=>openShop('lift')});}
+  post1(signpostSpr('Hot Spring','East →'),28,6.2);Mp.coll.push({cx:28,cz:6.2,r:.25});Mp.inter.push({x:28,z:6.6,r:1.4,label:'Read sign',act:()=>say('Signpost',['East: the Greywind Hot Spring. Grandpa Hal and Grandma Mae keep the baths.'])});
   post1(signpostSpr('Old Mine','↑ North'),2.4,9.6);Mp.coll.push({cx:2.4,cz:9.6,r:.25});
   Mp.inter.push({x:2.4,z:9.9,r:1.4,label:'Read sign',act:()=>say('Signpost',['North: the Old Mine. Twelve floors: Stone, Copper, Iron, Silver, Gold, and Diamond at the very bottom.','Below the fourth floor it is dark. Carry a Lantern!','East: Greywind Lake. Ice Char and the rare Crystal Pike bite here.'])});
   // the lake
@@ -58,11 +59,11 @@ export async function buildMountain(){
   for(let i=0;i<30;i++){const x=-70+R()*140,z=CLIFF-4-R()*10;plant(x,z+12,.9+R()*.5,i%3);}
   for(const p of pines.flat())if(p.z>CLIFF&&Math.abs(p.x)<36)Mp.coll.push({cx:p.x,cz:p.z,r:.45});
   plantForest(Mp,pines,p=>Math.abs(p.x)<36&&p.z>CLIFF);
-  const bushes=[[],[]];for(let i=0;i<60;i++){const x=-32+R()*64,z=CLIFF+2+R()*34;if(!free(x,z,.6))continue;bushes[i%2].push({x,z,s:.7+R()*.5,flip:R()<.5});}bushes.forEach((B,k)=>sprites(bushTex(3+k),1.6,1.05,B,{sway:.04}));
+  const bushes=[[],[]];for(let i=0;i<60;i++){const x=-32+R()*64,z=CLIFF+2+R()*34;if(!free(x,z,.6))continue;bushes[i%2].push({x,z,s:.7+R()*.5,flip:R()<.5});}Mp.shadeP=bushes.flat().map(b=>[b.x,b.z]);bushes.forEach((B,k)=>sprites(bushTex(3+k),1.6,1.05,B,{sway:.04}));
   grassScatter(Mp,-34,34,CLIFF+1,16,1700,(x,z)=>pathInfo(P,x,z).d<.15||Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r+.5||(Math.abs(x)<2.5&&z<CLIFF+6),R);
   const lamps=[[2.2,CLIFF+2],[-2.2,CLIFF+2],[1.6,-6],[11.4,-6.2]];sprites(lampSpr(),.5,1.85,lamps.map(([x,z])=>({x,z})),{cast:1});for(const [x,z] of lamps)Mp.coll.push({cx:x,cz:z,r:.18});
   Mp.lampPos=lamps.map(([x,z])=>[x,1.5,z]);glowPoints(Mp);fireflies(Mp,40,-30,30,CLIFF+3,12);
   Mp.anim=(dt,T)=>{wt.offset.x+=dt*.012;wt.offset.y=Math.sin(T*.5)*.03;};
-  Mp.exit=()=>hero.z>14.5?['village',[-6,-38.6],'down']:null;
+  Mp.exit=()=>hero.z>14.5?['village',[-12,-38.6],'down']:hero.x>33.2&&Math.abs(hero.z-4)<2.6?['hotspring',[-18.6,6.4],'right']:null;
   return Mp;}
 function stoneOre(){const c=document.createElement('canvas');c.width=16;c.height=12;const g=c.getContext('2d');g.fillStyle='#6e6a62';g.fillRect(2,4,12,8);g.fillStyle='#8e897e';g.fillRect(3,3,8,5);g.fillStyle='#e0904e';g.fillRect(5,5,2,2);g.fillRect(10,7,2,1);return c;}

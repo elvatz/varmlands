@@ -43,7 +43,7 @@ export async function buildHollow(){
   const pines=[[],[],[]];for(let i=0;i<150;i++){const x=-44+R()*90,z=-34+R()*56,inner=x>-21&&x<24&&z>-13&&z<11;if(inner)continue;if(Math.abs(z)<2.5&&x>20)continue;pines[i%3].push({x,z,y:0,s:.9+R()*.5,flip:R()<.5});}
   for(let i=0;i<10;i++){const x=-18+R()*38,z=-11+R()*20;if(!free(x,z,1.6))continue;pines[i%3].push({x,z,y:0,s:.75+R()*.3,flip:R()<.5});Mp.coll.push({cx:x,cz:z,r:.45});}
   plantForest(Mp,pines,p=>Math.abs(p.x)<30&&p.z>-24&&p.z<16);
-  const bushes=[[],[]];for(let i=0;i<50;i++){const x=-20+R()*42,z=-12+R()*22;if(!free(x,z,.6))continue;bushes[i%2].push({x,z,s:.7+R()*.5,flip:R()<.5});}bushes.forEach((B,k)=>sprites(bushTex(3+k),1.6,1.05,B,{sway:.04}));
+  const bushes=[[],[]];for(let i=0;i<50;i++){const x=-20+R()*42,z=-12+R()*22;if(!free(x,z,.6))continue;bushes[i%2].push({x,z,s:.7+R()*.5,flip:R()<.5});}Mp.shadeP=bushes.flat().map(b=>[b.x,b.z]);bushes.forEach((B,k)=>sprites(bushTex(3+k),1.6,1.05,B,{sway:.04}));
   grassScatter(Mp,-22,24,-14,12,1300,(x,z)=>pathInfo(P,x,z).d<.15||Math.hypot(x-POOL.x,z-POOL.z)<POOL.r+.5,R);
   // monsters
   const B=[-20,22,-12,10];

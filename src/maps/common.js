@@ -6,14 +6,16 @@ import {grassAtlas,pineTex} from '../art/art.js';
 import {TX} from '../core/renderer.js';
 import {MAT_DARKW,MAT_WOOD,add,box} from '../core/geom.js';
 import {sprites} from '../core/sprites.js';
+import {PAINT} from '../core/season.js';
 
 /* ================= PETA: STATUS, KOLISI ================= */
 export const MAPS={};
 export const newMap=(id,o)=>Object.assign({id,group:new THREE.Group(),coll:[],npcs:[],inter:[],smokers:[],signs:[],critters:[],trees:[],anim:()=>{}},o);
 export const groundH=(x,z)=>GS.M.gh(x,z);
 function blocked(x,z,r){const B=GS.M.bounds;if(x<B[0]||x>B[1]||z<B[2]||z>B[3])return true;
-  for(const c of GS.M.coll){if(c.r!=null){if(Math.hypot(x-c.cx,z-c.cz)<c.r+r)return true;}else if(x>c.x0-r&&x<c.x1+r&&z>c.z0-r&&z<c.z1+r)return true;}return false;}
-export function tryMove(c,nx,nz,r){const h0=groundH(c.x,c.z);const ok=(x,z)=>{const h=groundH(x,z);return h>-5&&Math.abs(h-h0)<.45&&!blocked(x,z,r);};
+  const fy=GS.M.layered?GS.M.gh(x,z):0;for(const c of GS.M.coll){if(c.y!=null&&Math.abs(c.y-fy)>.9)continue;if(c.r!=null){if(Math.hypot(x-c.cx,z-c.cz)<c.r+r)return true;}else if(x>c.x0-r&&x<c.x1+r&&z>c.z0-r&&z<c.z1+r)return true;}return false;}
+export function tryMove(c,nx,nz,r){const h0=groundH(c.x,c.z),stuck=blocked(c.x,c.z,r);   /* placed inside something: let it walk out */
+  const ok=(x,z)=>{const h=groundH(x,z);return h>-5&&Math.abs(h-h0)<.45&&(stuck||!blocked(x,z,r));};
   if(ok(nx,nz)){c.x=nx;c.z=nz;return true;}if(ok(nx,c.z)){c.x=nx;return true;}if(ok(c.x,nz)){c.z=nz;return true;}return false;}
 export function freeAt(x,z,r){return !GS.M.coll.some(c=>c.r!=null?Math.hypot(x-c.cx,z-c.cz)<c.r+r:(x>c.x0-r&&x<c.x1+r&&z>c.z0-r&&z<c.z1+r));}
 export function smokeSystem(Mp){const n=Mp.smokers.length*14;if(!n)return;const pos=new Float32Array(n*3);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
@@ -36,7 +38,7 @@ export function crate(Mp,x,y,z,s,r){box(s,s,s,GS.CRATE_M,x,y+s/2,z,{ry:r||0});if
 export function bench(Mp,x,z,r,y){const g=new THREE.Group();g.position.set(x,y||0,z);g.rotation.y=r||0;GS.ROOT.add(g);const s=new THREE.Mesh(new THREE.BoxGeometry(1.7,.1,.45),MAT_WOOD);s.position.y=.48;s.castShadow=s.receiveShadow=true;g.add(s);
   for(const k of [-.7,.7]){const l=new THREE.Mesh(new THREE.BoxGeometry(.1,.48,.4),MAT_DARKW);l.position.set(k,.24,0);l.castShadow=true;g.add(l);}Mp.coll.push({cx:x,cz:z,r:.6});}
 export function post1(c,x,z){sprites(c,c.width/34,c.height/34,[{x,z}],{cast:1});}
-const PINES=[];function pineTexs(){if(!PINES.length)for(let k=0;k<3;k++)PINES.push(pineTex(31+k*5,k));return PINES;}
+const PINES={};function pineTexs(){const key=PAINT.on?PAINT.s:1;if(!PINES[key]){PINES[key]=[];for(let k=0;k<3;k++)PINES[key].push(pineTex(31+k*5,k));}return PINES[key];}
 export function plantForest(Mp,pines,near){pines.forEach((P,k)=>{const tx=pineTexs()[k],nr=P.filter(near),fr=P.filter(p=>!near(p));
   if(nr.length)sprites(tx,4.2,12.6,nr,{cast:1,sway:.25,shape:'pine'});if(fr.length)sprites(tx,4.2,12.6,fr,{sway:.25,shape:'pine'});P.forEach(p=>Mp.trees.push([p.x,p.z]));});}
 export function grassScatter(Mp,x0,x1,z0,z1,n,skip,R){const at=grassAtlas(),cells=[];for(let k=0;k<8;k++){const c=cv(16,16);c.getContext('2d').drawImage(at,k*16,0,16,16,0,0,16,16);cells.push(c);}
